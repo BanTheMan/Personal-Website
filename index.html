@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brandon Gomes — field notebook</title>
+<meta name="claude:search" content="A personal website styled as a naturalist's field notebook on graph paper, with taped specimen labels, hand-drawn ants and typewriter notes. Visitors browse project plates, watch a scripted cursor demo of a homemade compute cluster, scroll through an illustrated story about clustering a latent space, drag a before/after slider over a radar scan, and follow a timeline drawn as an ant nest cross-section. Includes a Ctrl/Cmd+K command palette. A portfolio or personal homepage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   YOUR CONTENT LIVES HERE
+   ---------------------------------------------------------------------
+   Everything personal on the page (name, links, projects, timeline,
+   skills) is read from this one object. Edit the text, save, refresh.
+   Search this file for "PLACEHOLDER" to find the bits I made up.
+   ===================================================================== */
+const SITE = {
+  name: "Brandon Gomes",
+
+  // PLACEHOLDER: your one-liner. Keep it to one or two sentences.
+  oneLiner: "CS + math student at Mizzou who trains models, builds clusters out of salvaged parts, and spends a suspicious amount of time watching ants.",
+
+  // PLACEHOLDER: type your email address here. It feeds the contact card,
+  // the "Email me" button and the "email me" command in the palette.
+  email: "you@example.com",
+  linkedin: "https://www.linkedin.com/in/brandon-gomes-mu",
+  linkedinLabel: "linkedin.com/in/brandon-gomes-mu",
+
+  // The specimen label in the hero. Rows are [label, value].
+  // PLACEHOLDER: "Diet" and "Behaviour" are my guesses. Make them yours.
+  specimen: [
+    ["Locality", "St. Louis, Missouri"],
+    ["Habitat", "University of Missouri · CS, Math, then an MS"],
+    ["Diet", "linear algebra, PyTorch, cold brew"],
+    ["Behaviour", "trains models; reads proofs; watches ants"],
+    ["Det.", "B. Gomes, 2026"]
+  ],
+
+  // About-me note, written in first person. Each string is a paragraph.
+  about: [
+    "I'm a computer science and math student at the University of Missouri, on the accelerated track to a master's. Most of what I build sits where those two meet: models I can actually reason about, not just tune until the number goes up.",
+    "I started at St. Louis Community College, found out I liked proofs as much as code, and have been trying to keep both in the same head ever since. On the side I keep a personal library that maps dense textbooks (differential geometry, linear algebra, statistics) onto deep learning, and I run small experiments with frontier agents on CV, alignment, representation learning and geometric deep learning.",
+    "Outside of class I founded our Claude Builder Club, help run SHPE, and sit on the AI Strategies & Ethics Committee."
+  ],
+
+  // Three obsessions. "icon" is one of: ant, data, grad
+  // PLACEHOLDER: the wording is mine, the obsessions are yours.
+  obsessions: [
+    { icon: "ant",  title: "Ants", text: "A colony is a distributed system with no scheduler and no central plan. I think about that more than is healthy." },
+    { icon: "data", title: "Data", text: "I look at the raw rows first. Every model I've trusted started with a boring afternoon in pandas." },
+    { icon: "grad", title: "ML, rigorously", text: "Real analysis and abstract algebra changed how I read papers. I want the theorem, the assumptions, and the place it breaks." }
+  ],
+
+  skills: {
+    "AI / ML": ["PyTorch", "TensorFlow", "scikit-learn", "Hugging Face", "spaCy", "NLTK", "LLMs"],
+    "Languages": ["Python", "C", "Java", "Assembly", "R", "SQL"],
+    "Data": ["Pandas", "NumPy", "Matplotlib"],
+    "Infrastructure": ["Databricks", "Docker", "Azure ML", "AWS", "CloudLab", "Fabric", "OpenStack"],
+    "HPC": ["SLURM", "OpenMP", "MPI", "CUDA", "ROCm"],
+    "Math": ["Real Analysis", "Abstract Algebra", "Statistical Inference", "Linear Algebra", "Calculus"]
+  },
+
+  clubs: [
+    "Claude Builder Club · Founder & President (previously VP)",
+    "Society of Hispanic Professional Engineers · VP, Treasurer",
+    "AI Strategies & Ethics Committee",
+    "Mizzou Computing Association"
+  ],
+
+  // PROJECTS ("plates"). PLACEHOLDER: the first four come from your résumé,
+  // rewritten; the art plate is invented so the "art" half of the site has a slot.
+  // icon: cluster | eeg | arc | game | art
+  projects: [
+    { title: "The garage cluster", status: "built", icon: "cluster",
+      blurb: "A tiny Beowulf cluster made from desktops rescued from the e-waste pile. SLURM schedules the jobs, OpenMP and MPI split the work across CPUs and GPUs. It's loud, it's slow, and it taught me more about HPC than any lecture.",
+      tools: ["SLURM", "MPI", "OpenMP", "CUDA", "ROCm"],
+      link: { href: "#demo", label: "Watch it run" } },
+    { title: "Seeing through EEG", status: "research", icon: "eeg",
+      blurb: "A vision transformer reads EEG recordings and turns them into conditioning for a pretrained Stable Diffusion UNet, fine-tuned with LoRA, to reconstruct what a subject was looking at.",
+      tools: ["ViT", "Hugging Face", "Stable Diffusion", "LoRA"] },
+    { title: "ARC-AGI-2 at AGI Mizzou", status: "hackathon", icon: "arc",
+      blurb: "A custom LLM architecture with vision-transformer embeddings and adversarial training, aimed at the ARC-AGI-2 puzzles and trained on AWS HPC infrastructure over one very long weekend.",
+      tools: ["PyTorch", "ViT", "Adversarial training", "AWS"] },
+    { title: "Couch PvP with learning opponents", status: "current", icon: "game",
+      blurb: "My capstone: a couch-play PvP 3D game where the opponents are Soft Actor-Critic agents. I'm researching continual learning (reward shaping, synaptic plasticity, prioritized replay) and writing the parallel computation by hand.",
+      tools: ["Deep RL", "SAC", "Continual learning", "Parallel computing"] },
+    // PLACEHOLDER: invented art entry. Replace with your real art.
+    { title: "Specimen plates", status: "sketchbook", icon: "art", placeholder: true,
+      blurb: "A running sketchbook of ants in pen and ink, drawn from field photos and museum keys: Camponotus, Formica, Pogonomyrmex. Ink first, then a little watercolor if the drawing earns it.",
+      tools: ["Pen & ink", "Watercolor"] }
+  ],
+
+  // TIMELINE ("the burrow"). One entry per chamber, any order; it sorts by year.
+  // future: true draws a dashed chamber that hasn't been dug yet.
+  experience: [
+    { year: 2023, when: "Sept 2023 – May 2024", title: "Intern · NLP", org: "Remcam Search Engines", place: "St. Louis, MO",
+      note: "My first real ML job. NLP projects with NLTK, spaCy and Hugging Face, a vector search over ICD-10 codes for medical coding, and a GitHub teaching series that walks through the libraries with small projects.",
+      tags: ["NLP", "Vector search", "Teaching"] },
+    { year: 2024, when: "Spring 2024", title: "AS in General STEM", org: "St. Louis Community College", place: "Ferguson, MO",
+      note: "Finished with a 3.95 GPA and a habit of picking the math elective. Then transferred to Mizzou.",
+      tags: ["GPA 3.950"] },
+    { year: 2025, when: "May – Aug 2025", title: "Intern · computer vision", org: "TREKK Design Group", place: "St. Louis, MO",
+      note: "Built an end-to-end CV prototype that finds buried utilities in ground-penetrating radar: a GPU-accelerated Faster R-CNN pipeline trained on open-source data plus field data collected by hand.",
+      tags: ["Faster R-CNN", "Geophysics", "GPU"] },
+    { year: 2026, when: "June – Aug 2026", title: "Intern · ML research", org: "Mastercard", place: "O'Fallon, MO",
+      note: "Designed a multi-stage fraud-detection pipeline where autoencoders learn the representation and clustering refines the latent space (patent pending). Built distributed GPU training on Databricks and presented results to internal research groups.",
+      tags: ["Autoencoders", "Clustering", "Databricks"] },
+    { year: 2027, when: "Spring 2027 · expected", title: "BS Computer Science & BS Mathematics", org: "University of Missouri", place: "Columbia, MO",
+      note: "Two degrees and one ongoing argument with myself about whether proofs or code are more fun. GPAs so far: 3.635 and 3.500.",
+      tags: ["In progress"], future: true },
+    { year: 2028, when: "Spring 2028 · expected", title: "MS Computer Science (accelerated)", org: "University of Missouri", place: "Columbia, MO",
+      note: "The deepest chamber on the map. Not excavated yet.",
+      tags: ["Accelerated"], future: true }
+  ],
+
+  // The recorded demo. To use a REAL recording instead of the scripted
+  // reenactment, record it with Playwright (see the note above the demo
+  // section in the HTML), put the .webm next to this file, and set:
+  //   video: "garage-cluster-demo.webm"
+  demo: { video: "" }
+};
+</script>
+
+<script>
+/* Set the colour theme before the page paints, so it never flashes.
+   A saved choice (from the command palette) wins; otherwise follow the system. */
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("bg-theme"); } catch (e) {}
+  var root = document.documentElement;
+  if (saved === "dark" || saved === "light") root.dataset.theme = saved;
+  else if (!root.dataset.theme) root.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+})();
+</script>
+
+<style>
+/* VOICE  : a curious student's field notebook: warm, a little nerdy, specific.
+   IDEA   : the page behaves like a naturalist's notebook — specimens pinned, labelled, taped in.
+   PICTURE: a hand-drawn, annotated ant (Fig. 1) and a nest cross-section for the timeline.
+   COLOUR : paper #f2eee4 + ink #1b1a16, rust #904937 for marks, field green #357356 for data.
+   TYPE   : Caveat (handwriting) for headings, Instrument Sans for reading, Courier Prime for typed labels. */
+
+/* ---------- Colour tokens. Everything on the page uses these. ---------- */
+:root {
+  --bg: #f2eee4; --ink: #1b1a16; --accent: #904937; --accent-2: #357356;
+  --paper: #fbf9f3;              /* cards, a shade lighter than the page */
+  --ink-soft: #4d483e;           /* secondary text, still ~8:1 contrast   */
+  --on-accent: #fbf9f3;          /* text sitting on accent colours        */
+  --grid: rgba(27,26,22,.055); --grid-strong: rgba(27,26,22,.11);
+  --line: rgba(27,26,22,.16);
+  --tape: rgba(214,196,146,.72);
+  --shadow: 0 1px 0 rgba(27,26,22,.05), 0 14px 28px -18px rgba(27,26,22,.45);
+  --hand: "Caveat", "Segoe Print", cursive;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --type: "Courier Prime", "Courier New", ui-monospace, monospace;
+  color-scheme: light;
+}
+/* The same notebook at night: dark paper, chalky ink. */
+:root[data-theme="dark"] {
+  --bg: #191814; --ink: #efe9da; --accent: #e29a7f; --accent-2: #7cc3a0;
+  --paper: #23211c; --ink-soft: #c2baa8; --on-accent: #191814;
+  --grid: rgba(239,233,218,.05); --grid-strong: rgba(239,233,218,.09);
+  --line: rgba(239,233,218,.18); --tape: rgba(190,170,120,.38);
+  --shadow: 0 14px 28px -18px rgba(0,0,0,.9);
+  color-scheme: dark;
+}
+
+/* Under "reduce motion", switch every animation and transition off. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body {
+  margin: 0; color: var(--ink); font: 17px/1.6 var(--sans); overflow-x: clip;
+  background-color: var(--bg);
+  /* Graph paper: a strong grid every 100px, a faint one every 20px. */
+  background-image:
+    linear-gradient(var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+/* The red margin line of a notebook, on wide screens only. */
+@media (min-width: 1000px) {
+  body::before { content: ""; position: fixed; inset: 0 auto 0 calc(max(5vw,16px) - 22px); width: 1.5px; background: var(--accent); opacity: .35; pointer-events: none; z-index: 0; }
+}
+h1, h2, h3 { font-family: var(--hand); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(42px, 6vw, 64px); }
+h3 { font-size: 30px; }
+p { margin: 0 0 1em; }
+a { color: var(--accent); text-decoration-style: dotted; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:hover { text-decoration-style: solid; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.type { font-family: var(--type); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.band { position: relative; padding: clamp(40px, 6vw, 88px) max(5vw, 16px); max-width: 1320px; margin: 0 auto; }
+.lede { max-width: 62ch; color: var(--ink-soft); margin-top: 10px; }
+.note { font-family: var(--type); font-size: 14px; color: var(--ink-soft); }
+
+/* Shared "paper" card with optional strip of tape on top. */
+.card { position: relative; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.tape::before {
+  content: ""; position: absolute; top: -13px; left: 50%; width: 104px; height: 26px; z-index: 2;
+  background: var(--tape); transform: translateX(-50%) rotate(var(--tape-r, -3deg));
+  /* zig-zag torn ends */
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 10%, 96% 0, 100% 8%, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 12% 100%, 8% 90%, 4% 100%, 0 92%);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px;
+  font: 600 16px var(--sans); color: var(--on-accent); background: var(--accent); border: 2px solid var(--accent);
+  border-radius: 999px; text-decoration: none; cursor: pointer; transition: transform .2s, box-shadow .2s;
+}
+.btn:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 0 6px 0 -2px var(--ink); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.chips li { font: 13px var(--type); padding: 2px 9px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); }
+
+/* Fade-and-settle when cards scroll into view (only once JS is running). */
+.js .reveal { opacity: 0; transform: translateY(16px) rotate(var(--tilt, 0deg)); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+.js .reveal.in { opacity: 1; transform: rotate(var(--tilt, 0deg)); }
+</style>
+</head>
+
+<body>
+<!-- Reusable drawings. <use href="#ant-top"> stamps a little ant anywhere. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="ant-top" viewBox="-17 -11 36 22">
+    <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 -1 L-1 -6 L-5 -9 M3 -1 L4 -7 L6 -10 M4 -1 L8 -6 L12 -8 M2 1 L-1 6 L-5 9 M3 1 L4 7 L6 10 M4 1 L8 6 L12 8"/>
+      <path d="M13 -2 L16 -6 L18.5 -5 M13 2 L16 6 L18.5 5"/>
+    </g>
+    <g fill="currentColor">
+      <ellipse cx="-9" cy="0" rx="6.6" ry="4.7"/><circle cx="-2" cy="0" r="1.5"/>
+      <ellipse cx="3" cy="0" rx="4.3" ry="2.5"/><circle cx="10.6" cy="0" r="3.4"/>
+    </g>
+  </symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============================ TOP NAV ============================ -->
+<style>
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 6px; }
+.skip:focus { top: 12px; }
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(6px); border-bottom: 1.5px dashed var(--line); }
+.top-in { max-width: 1320px; margin: 0 auto; padding: 6px max(5vw,16px); display: flex; align-items: center; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 6px; font: 700 28px var(--hand); color: var(--ink); text-decoration: none; flex: none; }
+.brand svg { width: 34px; height: 22px; color: var(--accent); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.tabs a { flex: none; padding: 10px 10px; font-size: 15px; color: var(--ink-soft); text-decoration: none; border-radius: 6px; }
+.tabs a:hover, .tabs a[aria-current="true"] { color: var(--ink); background: var(--grid-strong); }
+.kbd-btn { flex: none; min-height: 44px; padding: 0 12px; font: 14px var(--type); color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+.kbd-btn:active { transform: translate(2px,2px); box-shadow: none; }
+@media (max-width: 760px) { .tabs { display: none; } .kbd-btn { margin-left: auto; } }
+</style>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#top" aria-label="Brandon Gomes, back to top"><svg aria-hidden="true"><use href="#ant-top"/></svg>B. Gomes</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#about">Notes</a><a href="#work">Plates</a><a href="#demo">Demo</a>
+      <a href="#field-study">Field study</a><a href="#radar">Radar</a><a href="#burrow">Burrow</a><a href="#contact">Contact</a>
+    </nav>
+    <button class="kbd-btn" type="button" data-open-palette aria-keyshortcuts="Control+K Meta+K"><span data-kbd>Ctrl K</span><span class="sr-only"> open command palette</span></button>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============================ HERO ============================ -->
+<style>
+.hero { padding-top: clamp(32px, 5vw, 64px); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.specimen { padding: clamp(24px, 3.5vw, 40px); transform: rotate(-1deg); }
+.specimen .no { font-size: 14px; color: var(--ink-soft); margin: 0 0 6px; }
+.specimen h1 { font-size: clamp(72px, 11vw, 148px); line-height: .86; letter-spacing: -1px; }
+.specimen h1 span { color: var(--accent); }
+.oneliner { font-size: 19px; margin: 18px 0 20px; max-width: 34ch; }
+.labelrows { margin: 0 0 24px; border-top: 1.5px solid var(--ink); font-family: var(--type); font-size: 14px; }
+.labelrows div { display: grid; grid-template-columns: 7.5em minmax(0,1fr); gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.labelrows dt { color: var(--ink-soft); }
+.labelrows dd { margin: 0; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.plate { margin: 0; position: relative; }
+.plate svg { width: 100%; height: auto; display: block; overflow: visible; }
+.plate figcaption { font: 14px var(--type); color: var(--ink-soft); margin-top: 4px; text-align: center; }
+.ant-big .body { fill: var(--ink); }
+.ant-big .leg { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ant-big .leg.far { opacity: .38; }
+.ant-big .hatch { fill: none; stroke: var(--bg); stroke-width: 1.6; opacity: .55; }
+.ann { font-family: var(--hand); font-size: 23px; fill: var(--ink); }
+.ann tspan.k { fill: var(--accent); font-weight: 700; }
+.lead { stroke: var(--ink-soft); stroke-width: 1.4; stroke-dasharray: 3 4; fill: none; }
+.lead-dot { fill: var(--accent); }
+.trail { display: block; width: 100%; height: auto; margin-top: 18px; color: var(--accent); }
+.trail path { fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-dasharray: 2 10; stroke-linecap: round; opacity: .6; }
+.sticker { position: absolute; z-index: 3; display: grid; place-items: center; text-align: center; font: 700 22px/1 var(--hand); color: var(--on-accent); box-shadow: 0 3px 0 rgba(0,0,0,.15); pointer-events: none; }
+.sticker.round { width: 104px; height: 104px; border-radius: 50%; background: var(--accent-2); right: 1%; bottom: 16%; transform: rotate(10deg); outline: 3px dashed color-mix(in srgb, var(--on-accent) 50%, transparent); outline-offset: -9px; }
+.sticker.round small { display: block; font: 11px var(--type); margin-top: 4px; }
+.sticker.rect { padding: 6px 12px; background: var(--accent); left: 4%; bottom: 14%; transform: rotate(-7deg); border-radius: 4px; }
+@media (max-width: 860px) {
+  .hero-grid { grid-template-columns: minmax(0,1fr); }
+  .sticker.round { width: 84px; height: 84px; font-size: 18px; }
+}
+</style>
+<section class="hero band" id="top" aria-labelledby="hero-name">
+  <div class="hero-grid">
+    <div class="specimen card tape" style="--tape-r:4deg">
+      <p class="no type">Specimen BG-001 · pinned in St. Louis, MO</p>
+      <h1 id="hero-name">Brandon<br><span>Gomes</span></h1>
+      <!-- PLACEHOLDER: one-liner comes from SITE.oneLiner -->
+      <p class="oneliner" id="one-liner"></p>
+      <dl class="labelrows" id="specimen-rows"></dl>
+      <div class="cta">
+        <a class="btn" href="#work">See the plates</a>
+        <button class="btn ghost" type="button" data-open-palette>Wander with <span data-kbd>Ctrl K</span></button>
+      </div>
+    </div>
+
+    <figure class="plate">
+      <div class="sticker round" aria-hidden="true"><span>6 legs<br>0 bugs*<small>*citation needed</small></span></div>
+      <div class="sticker rect" aria-hidden="true">∇ℓ(θ) ↓</div>
+      <svg class="ant-big" viewBox="0 0 560 390" role="img" aria-labelledby="fig1-t">
+        <title id="fig1-t">Hand-drawn side view of an ant with joke annotations: antennae always sampling, head for CS and math, thorax holds three internships, gaster stores coffee, six legs for six languages.</title>
+        <!-- far-side legs, drawn faint -->
+        <path class="leg far" d="M262 196 L236 236 L214 290 M282 200 L286 246 L276 300 M300 194 L330 236 L352 292"/>
+        <!-- near-side legs -->
+        <path class="leg" d="M268 198 L232 246 L204 306 M287 203 L292 254 L272 316 M304 198 L342 244 L372 304"/>
+        <!-- antennae -->
+        <path class="leg" d="M374 150 L402 92 L454 72 M364 145 L382 82 L424 50" stroke-width="3.2"/>
+        <!-- body: gaster, petiole, thorax, head -->
+        <ellipse class="body" cx="162" cy="196" rx="64" ry="45"/>
+        <circle class="body" cx="228" cy="190" r="10"/>
+        <ellipse class="body" cx="282" cy="182" rx="44" ry="25" transform="rotate(-8 282 182)"/>
+        <circle class="body" cx="362" cy="172" r="34"/>
+        <path class="body" d="M388 190 Q408 190 410 204 Q398 200 386 202 Z"/>
+        <circle cx="370" cy="164" r="6" fill="var(--bg)" opacity=".5"/>
+        <!-- pen hatching on the gaster -->
+        <path class="hatch" d="M120 176 Q128 196 120 218 M136 166 Q146 196 136 228 M152 160 Q162 196 152 236 M168 158 Q178 196 168 238"/>
+        <!-- annotations -->
+        <path class="lead" d="M450 70 L470 40"/><circle class="lead-dot" cx="450" cy="70" r="3.5"/>
+        <text class="ann" x="548" y="32" text-anchor="end"><tspan class="k">antennae</tspan> · always sampling</text>
+        <path class="lead" d="M392 196 L420 232"/><circle class="lead-dot" cx="392" cy="196" r="3.5"/>
+        <text class="ann" x="418" y="252"><tspan class="k">head</tspan> · CS + math</text>
+        <path class="lead" d="M282 158 L262 120"/><circle class="lead-dot" cx="282" cy="158" r="3.5"/>
+        <text class="ann" x="262" y="110" text-anchor="middle"><tspan class="k">thorax</tspan> · three internships</text>
+        <path class="lead" d="M132 236 L110 276"/><circle class="lead-dot" cx="132" cy="236" r="3.5"/>
+        <text class="ann" x="22" y="298"><tspan class="k">gaster</tspan> · stores coffee</text>
+        <path class="lead" d="M286 300 L300 336"/><circle class="lead-dot" cx="286" cy="300" r="3.5"/>
+        <text class="ann" x="252" y="362"><tspan class="k">6 legs</tspan> · 6 languages</text>
+      </svg>
+      <figcaption>Fig. 1. <i>Formica brandoni</i>, lateral view. Drawn from memory, not to scale.</figcaption>
+    </figure>
+  </div>
+
+  <!-- A pheromone trail with an ant walking along it. -->
+  <svg class="trail" id="trail" viewBox="0 0 1200 90" aria-hidden="true" focusable="false">
+    <path id="trail-path" d="M-20 60 C 140 10, 260 86, 420 52 S 700 12, 860 54 S 1100 80, 1230 36"/>
+    <g><use href="#ant-top" x="-25" y="-15" width="50" height="30"/>
+      <animateMotion dur="28s" repeatCount="indefinite" rotate="auto"><mpath href="#trail-path"/></animateMotion></g>
+  </svg>
+</section>
+
+<!-- ============================ ABOUT ============================ -->
+<style>
+.about-grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: clamp(24px,4vw,48px); margin-top: 28px; align-items: start; }
+.index-card { padding: 30px clamp(20px,3vw,36px) 24px; font-family: var(--type); font-size: 16px; line-height: 1.75;
+  /* ruled lines like an index card, with a red header rule */
+  background-image: linear-gradient(transparent 27px, color-mix(in srgb, var(--accent-2) 22%, transparent) 28px);
+  background-size: 100% 28px; background-position: 0 30px; transform: rotate(.6deg); }
+.index-card::after { content: ""; position: absolute; left: 0; right: 0; top: 26px; height: 1.5px; background: var(--accent); opacity: .5; }
+.index-card p { margin: 0 0 14px; }
+.index-card .sig { font: 700 30px var(--hand); color: var(--accent); margin: 0; }
+.jars { display: grid; gap: 14px; }
+.jar { display: grid; grid-template-columns: 56px minmax(0,1fr); gap: 14px; align-items: start; padding: 16px 18px; border-radius: 14px 14px 22px 22px; }
+.jar svg { width: 56px; height: 56px; color: var(--accent-2); }
+.jar h3 { font-size: 28px; }
+.jar p { margin: 2px 0 0; font-size: 16px; color: var(--ink-soft); }
+.drawer { margin-top: clamp(28px,4vw,44px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.drawer section { padding: 16px 18px; border: 1.5px solid var(--ink); background: var(--paper); border-radius: 4px; }
+.drawer h3 { font-size: 24px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.drawer h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+.clubs { list-style: none; padding: 0; margin: 0; font-size: 15px; }
+.clubs li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+@media (max-width: 860px) { .about-grid { grid-template-columns: minmax(0,1fr); } }
+</style>
+<section class="band" id="about" aria-labelledby="about-h">
+  <h2 id="about-h">Field notes</h2>
+  <p class="lede">Who's holding the pen, what keeps him up at night, and what's in the specimen drawer.</p>
+  <div class="about-grid">
+    <article class="index-card card tape reveal" id="about-note" style="--tilt:.6deg"></article>
+    <div class="jars" id="jars" aria-label="Current obsessions"></div>
+  </div>
+  <div class="drawer" id="drawer"></div>
+</section>
+
+<!-- ============================ WORK ============================ -->
+<style>
+.plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(20px,3vw,34px); margin-top: 34px; }
+.pcard { padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 10px; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, opacity .6s; }
+.pcard:hover { transform: rotate(0deg) translateY(-4px) !important; }
+.phead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pno { font-size: 14px; color: var(--ink-soft); }
+.stamp { font: 700 12px var(--type); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); border: 2px solid var(--accent); padding: 1px 8px; border-radius: 4px; transform: rotate(-6deg); opacity: .9; }
+.picon { height: 76px; display: flex; align-items: center; color: var(--ink); border-bottom: 1px dashed var(--line); padding-bottom: 8px; }
+.picon svg { height: 64px; width: auto; }
+.pcard p { margin: 0; font-size: 16px; }
+.pcard .more { margin-top: auto; font-weight: 600; align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; }
+.ph { font: 12px var(--type); color: var(--accent); margin: 0; }
+</style>
+<section class="band" id="work" aria-labelledby="work-h">
+  <h2 id="work-h">Plates</h2>
+  <p class="lede">Things I've built, trained, broken and drawn. Each one pinned and labelled, roughly in order of how much sleep it cost.</p>
+  <div class="plates" id="plates"></div>
+</section>
+
+<!-- ============================ RECORDED DEMO ============================
+  This is a scripted reenactment: a fake cursor clicks through a mock of the
+  cluster dashboard. To swap in a REAL screen recording of a real app:
+
+    // playwright.config.js
+    export default { use: { video: 'on', viewport: { width: 1280, height: 720 } } };
+
+    // demo.spec.js
+    import { test } from '@playwright/test';
+    test('submit a job', async ({ page }) => {
+      await page.goto('http://localhost:8080');
+      await page.selectOption('#script', 'train_resnet.sh');
+      await page.click('#nodes-plus'); await page.click('#nodes-plus'); await page.click('#nodes-plus');
+      await page.click('#submit');
+      await page.waitForSelector('text=COMPLETED');
+    });
+
+  Run `npx playwright test`, copy the .webm from test-results/ next to this
+  file, and set SITE.demo.video to its name. The player switches to <video>.
+=========================================================================== -->
+<style>
+.demo-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(20px,3vw,40px); margin-top: 30px; align-items: start; }
+.dframe { padding: 0; overflow: visible; }
+.dbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1.5px solid var(--ink); font-size: 13px; }
+.rec { display: inline-flex; align-items: center; gap: 6px; font: 700 13px var(--type); color: var(--accent); }
+.rec i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); opacity: .35; }
+.playing .rec i { opacity: 1; animation: blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.dbar .url { flex: 1; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dscreen { position: relative; overflow: hidden; background: var(--bg); padding: 14px; display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 12px; font-size: 14px; min-height: 330px; user-select: none; }
+.dscreen video { grid-column: 1 / -1; width: 100%; display: block; }
+.dpanel { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.dpanel h4 { margin: 0 0 8px; font: 600 13px var(--sans); color: var(--ink-soft); }
+.node { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.node b { font: 700 13px var(--type); }
+.node small { grid-column: 1; font-size: 11.5px; color: var(--ink-soft); }
+.pill { grid-row: 1 / span 2; grid-column: 2; align-self: center; font: 700 11px var(--type); padding: 2px 7px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--ink-soft); }
+.pill.alloc { border-color: var(--accent); color: var(--accent); }
+.pill.done { border-color: var(--accent-2); color: var(--accent-2); }
+.nbar { grid-column: 1 / -1; height: 5px; background: var(--grid-strong); border-radius: 3px; overflow: hidden; }
+.nbar span { display: block; height: 100%; width: 0; background: var(--accent-2); }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 3px; }
+.fake { display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding: 4px 10px; border: 1.5px solid var(--ink); border-radius: 6px; font: 13px var(--type); background: var(--bg); transition: background .2s; }
+.step { display: flex; align-items: center; gap: 8px; }
+.step .fake { width: 32px; justify-content: center; padding: 0; font-weight: 700; }
+.step output { font: 700 16px var(--type); min-width: 20px; text-align: center; }
+.fake.go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); justify-content: center; font-weight: 700; }
+.fake.pressed { transform: scale(.95); background: var(--grid-strong); }
+.fake.go.pressed { background: var(--ink); }
+.dlog { grid-column: 1 / -1; margin: 0; min-height: 112px; max-height: 112px; overflow: hidden; padding: 8px 10px; background: var(--ink); color: var(--bg); border-radius: 6px; font: 12.5px/1.45 var(--type); display: flex; flex-direction: column; justify-content: flex-end; }
+.dlog div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cursor { position: absolute; left: 0; top: 0; width: 22px; height: 28px; z-index: 5; transform: translate(60%, 260px); transition: transform .75s cubic-bezier(.45,.05,.3,1); pointer-events: none; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.25)); }
+.cursor::after { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
+.cursor.click::after { animation: ping .45s ease-out; }
+@keyframes ping { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.8); } }
+.dctl { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1.5px solid var(--ink); flex-wrap: wrap; }
+.dctl button { min-height: 44px; min-width: 44px; padding: 0 14px; font: 600 15px var(--sans); color: var(--ink); background: var(--bg); border: 1.5px solid var(--ink); border-radius: 8px; cursor: pointer; }
+.dprog { flex: 1 1 120px; height: 6px; background: var(--grid-strong); border-radius: 3px; overflow: hidden; }
+.dprog span { display: block; height: 100%; width: 0; background: var(--accent); }
+.dclock { font: 13px var(--type); color: var(--ink-soft); }
+.dcap { margin: 0; padding: 12px 14px 16px; font: 16px var(--type); min-height: 3.6em; border-top: 1px dashed var(--line); }
+.demo-side p { font-size: 16px; }
+.demo-side details { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.demo-side summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.demo-side ol { padding-left: 20px; font-size: 15px; color: var(--ink-soft); }
+@media (max-width: 900px) { .demo-wrap { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 520px) { .dscreen { grid-template-columns: minmax(0,1fr); font-size: 13px; } .node small { display: none; } }
+</style>
+<section class="band" id="demo" aria-labelledby="demo-h">
+  <h2 id="demo-h">Recorded run: the garage cluster</h2>
+  <p class="lede">Instead of describing the cluster, here's a run. A cursor picks a training script, asks SLURM for all four salvaged nodes, and submits.</p>
+  <div class="demo-wrap">
+    <div class="dframe card tape" id="dframe">
+      <div class="dbar">
+        <span class="rec"><i></i>REC</span>
+        <span class="url type">garage-cluster.local:8080 / jobs / new</span>
+      </div>
+      <!-- The mock app. aria-hidden because the caption + transcript carry its meaning. -->
+      <div class="dscreen" id="dscreen" aria-hidden="true">
+        <div class="dpanel">
+          <h4>Nodes</h4>
+          <div id="dnodes"></div>
+        </div>
+        <div class="dpanel">
+          <h4>New job</h4>
+          <div class="field"><label>Script</label><div class="fake" id="d-script"><span id="d-script-v">choose…</span><span>▾</span></div></div>
+          <div class="field"><label>Nodes (-N)</label>
+            <div class="step"><div class="fake">−</div><output id="d-n">1</output><div class="fake" id="d-plus">+</div></div></div>
+          <div class="fake go" id="d-submit">sbatch ▸</div>
+        </div>
+        <div class="dlog" id="dlog"></div>
+        <svg class="cursor" id="dcursor" viewBox="0 0 22 28" aria-hidden="true"><path d="M2 2 L2 22 L7.5 17 L11 25.5 L14.5 24 L11 16 L18 16 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="dctl">
+        <button type="button" id="dplay" aria-pressed="false">Play</button>
+        <button type="button" id="dreplay">Replay</button>
+        <div class="dprog" aria-hidden="true"><span id="dprog"></span></div>
+        <span class="dclock" id="dclock" aria-hidden="true">0:00 / 0:13</span>
+      </div>
+      <p class="dcap" id="dcap" aria-live="polite">Press play, or scroll here and it starts on its own.</p>
+    </div>
+    <div class="demo-side">
+      <p>Four desktops pulled out of the e-waste pile and networked together. Different CPUs, different GPUs (one of them AMD, so ROCm came along for the ride), one scheduler.</p>
+      <p>SLURM hands out the nodes, MPI keeps gradients in sync between them, and OpenMP keeps every core on each box busy.</p>
+      <p class="note">Scripted reenactment with sample numbers and invented node names. Swap in a real Playwright recording: instructions are in a comment above this section.</p>
+      <details>
+        <summary>Transcript of the run</summary>
+        <ol id="dtranscript"></ol>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SCROLLYTELLING ============================ -->
+<style>
+.scrolly { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(20px, 4vw, 56px); margin-top: 24px; }
+.sfig { position: sticky; top: 84px; height: min(76vh, 620px); align-self: start; margin: 0; padding: 16px; display: flex; flex-direction: column; }
+.sfig svg { flex: 1; width: 100%; min-height: 0; }
+.sfig .axis { stroke: var(--ink-soft); stroke-width: 1.2; fill: none; transition: opacity .6s; }
+.sfig .axlab { font: 20px var(--hand); fill: var(--ink-soft); transition: opacity .6s; }
+.dot { transition: transform .9s cubic-bezier(.3,.7,.2,1), fill .6s, opacity .6s; transition-delay: calc(var(--i) * 3ms); }
+.ring { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 3; opacity: 0; transition: opacity .5s .5s; }
+.cent { stroke: var(--ink); stroke-width: 2.5; opacity: 0; transition: opacity .5s; }
+.sfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 14px var(--type); color: var(--ink-soft); border-top: 1px dashed var(--line); padding-top: 8px; }
+.pips { display: flex; gap: 6px; }
+.pips i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.pips i.on { background: var(--accent); border-color: var(--accent); }
+.steps { padding: 10vh 0 30vh; }
+.sstep { min-height: 72vh; display: flex; align-items: center; }
+.sstep .card { padding: 20px 22px; opacity: .45; transition: opacity .4s, transform .4s; }
+.sstep.active .card { opacity: 1; transform: rotate(-.6deg); }
+.sstep h3 { font-size: 30px; margin-bottom: 6px; }
+.sstep p { margin: 0; font-size: 16px; }
+.sstep .eq { display: block; margin-top: 10px; font: 15px var(--type); color: var(--accent-2); }
+@media (max-width: 820px) {
+  .scrolly { grid-template-columns: minmax(0,1fr); }
+  .sfig { top: 62px; height: 46vh; z-index: 2; }
+  .steps { padding-top: 4vh; }
+  .sstep { min-height: 62vh; align-items: flex-end; }
+}
+</style>
+<section class="band" id="field-study" aria-labelledby="fs-h">
+  <h2 id="fs-h">Field study: finding the weird ones</h2>
+  <p class="lede">A toy version of the idea behind my 2026 internship project. Scroll, and watch a cloud of transactions get compressed, sorted, and questioned.</p>
+  <div class="scrolly">
+    <figure class="sfig card" aria-label="Diagram: dots representing transactions move from a scattered cloud into clusters, then a few outliers are circled">
+      <svg id="sfig" viewBox="0 0 400 400" role="img" aria-labelledby="sfig-d">
+        <desc id="sfig-d">Updates with each step of the story.</desc>
+        <g id="s-axes">
+          <path class="axis" d="M24 380 L384 380 M24 380 L24 20"/>
+          <text class="axlab" x="378" y="372" text-anchor="end">z₁</text>
+          <text class="axlab" x="32" y="34">z₂</text>
+        </g>
+        <g id="s-dots"></g>
+        <g id="s-cents"></g>
+      </svg>
+      <div class="sfoot"><span id="s-label">x ∈ ℝ⁴⁸, squashed to 2-D</span><span class="pips" id="s-pips" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    </figure>
+    <div class="steps">
+      <div class="sstep" data-step="0"><div class="card">
+        <h3>Every dot is a transaction</h3>
+        <p>Dozens of features each: amount, time, merchant category, velocity. Drawn naively, it's a cloud with no obvious shape. Fraud is in there somewhere, a fraction of a percent of it.</p>
+      </div></div>
+      <div class="sstep" data-step="1"><div class="card">
+        <h3>Squeeze it through a bottleneck</h3>
+        <p>An autoencoder learns to rebuild each transaction from a tiny code. To manage that, the code has to keep what matters, and similar transactions land near each other.</p>
+        <span class="eq">z = f_enc(x),   min ‖x − f_dec(z)‖²</span>
+      </div></div>
+      <div class="sstep" data-step="2"><div class="card">
+        <h3>Let clustering sharpen the space</h3>
+        <p>Then you push back: a clustering objective pulls codes toward their group's centre, so "normal" gets tight, well-defined neighbourhoods.</p>
+        <span class="eq">+ λ · Σᵢ ‖zᵢ − μ_{c(i)}‖²</span>
+      </div></div>
+      <div class="sstep" data-step="3"><div class="card">
+        <h3>Circle what doesn't belong</h3>
+        <p>Points that sit far from every centre are the ones worth a second look. Not proof of fraud, but a very good place to start digging.</p>
+        <span class="eq">flag if minₖ ‖z − μₖ‖ &gt; τ</span>
+      </div></div>
+    </div>
+  </div>
+  <p class="note">A cartoon of the general idea with made-up dots. The real pipeline is multi-stage and patent pending, so this is the shape of it, not the recipe.</p>
+</section>
+
+<!-- ============================ BEFORE / AFTER ============================ -->
+<style>
+.ba { position: relative; margin-top: 30px; aspect-ratio: 16 / 7; padding: 0; overflow: hidden; touch-action: pan-y; }
+.ba canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ba-top { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x, 50%)) 0 0); }
+.ba-tag { position: absolute; top: 12px; z-index: 3; font: 700 13px var(--type); padding: 3px 10px; background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 4px; }
+.ba-tag.l { left: 12px; } .ba-tag.r { right: 12px; }
+.ba-handle { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 3px; margin-left: -1.5px; background: var(--paper); z-index: 4; pointer-events: none; box-shadow: 0 0 0 1px var(--ink); }
+.ba-handle::after { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); font: 700 14px var(--sans); color: var(--ink); white-space: nowrap; }
+.ba input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 5; }
+.ba input:focus-visible + .ba-handle::after { outline: 3px solid var(--accent); outline-offset: 3px; }
+.ba-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-size: 15px; color: var(--ink-soft); }
+.ba-legend span::before { content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 6px; border: 2px solid var(--accent-2); vertical-align: middle; }
+.ba-legend span.low::before { border: 2px dashed var(--accent); }
+@media (max-width: 600px) { .ba { aspect-ratio: 4 / 3.4; } }
+</style>
+<section class="band" id="radar" aria-labelledby="radar-h">
+  <h2 id="radar-h">Under the parking lot</h2>
+  <p class="lede">At TREKK I trained a detector to read ground-penetrating radar. A buried pipe shows up as a hyperbola: the radar sees it before it's overhead and after it passes. Drag the divider to compare the raw scan with what the model marks.</p>
+  <div class="ba card" id="ba">
+    <canvas id="ba-after" aria-hidden="true"></canvas>
+    <div class="ba-top" id="ba-top"><canvas id="ba-before" aria-hidden="true"></canvas></div>
+    <span class="ba-tag l">Before · raw B-scan</span>
+    <span class="ba-tag r">After · detections</span>
+    <input type="range" id="ba-range" min="0" max="100" value="50" step="1" aria-label="Divider position: percent of the image showing the raw scan" aria-valuetext="50% raw scan">
+    <div class="ba-handle" aria-hidden="true"></div>
+  </div>
+  <div class="ba-legend"><span>confident detection</span><span class="low">low confidence, worth a human look</span></div>
+  <p class="note" style="margin-top:8px">Synthetic radargram drawn in your browser, with illustrative scores. The real field data belongs to TREKK.</p>
+</section>
+
+<!-- ============================ TIMELINE: THE BURROW ============================ -->
+<style>
+.surface { display: block; width: 100%; height: 34px; margin-top: 24px; color: var(--accent-2); }
+.burrow { position: relative; padding: 10px 0 40px;
+  /* soil: scattered pebbles of ink */
+  background-image: radial-gradient(var(--grid-strong) 1.4px, transparent 1.6px), radial-gradient(var(--grid-strong) 1px, transparent 1.2px);
+  background-size: 23px 19px, 37px 29px; background-position: 0 0, 11px 7px; }
+.tunnel { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tunnel .wall { fill: none; stroke: var(--ink); stroke-width: 20; stroke-linecap: round; opacity: .85; }
+.tunnel .hollow { fill: none; stroke: var(--bg); stroke-width: 14; stroke-linecap: round; }
+.tunnel .walker { color: var(--accent); }
+.chambers { list-style: none; margin: 0; padding: 0; position: relative; }
+.chamber { position: relative; width: 44%; margin: 0 0 34px; padding: 20px 24px 18px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 40px 54px 46px 60px / 46px 40px 58px 44px; box-shadow: var(--shadow); }
+.chamber:nth-child(even) { margin-left: 56%; }
+.chamber.future { border-style: dashed; background: color-mix(in srgb, var(--paper) 55%, transparent); box-shadow: none; }
+.chamber .yr { font: 700 52px/1 var(--hand); color: var(--accent); }
+.chamber.future .yr { color: var(--ink-soft); }
+.chamber .when { font: 14px var(--type); color: var(--ink-soft); margin: 2px 0 8px; }
+.chamber h3 { font-size: 28px; }
+.chamber .org { font-weight: 600; margin: 2px 0 8px; }
+.chamber p { font-size: 16px; margin-bottom: 10px; }
+.depth { position: absolute; top: 22px; right: 28px; font: 13px var(--type); color: var(--ink-soft); white-space: nowrap; }
+.dig { display: inline-block; font: 12px var(--type); color: var(--ink-soft); border: 1.5px dashed var(--ink-soft); padding: 1px 8px; border-radius: 3px; margin-bottom: 8px; }
+@media (max-width: 760px) {
+  .chamber, .chamber:nth-child(even) { width: auto; margin-left: 50px; }
+  .depth { right: 20px; }
+}
+</style>
+<section class="band" id="burrow" aria-labelledby="burrow-h">
+  <h2 id="burrow-h">The burrow</h2>
+  <p class="lede">My story so far, as a nest cross-section. Every year I dig a little deeper. Dashed chambers are planned but not excavated yet.</p>
+  <svg class="surface" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 30 L1200 30" stroke="var(--ink)" stroke-width="2.5"/>
+    <path id="grass" d="" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="burrow" id="burrow-box">
+    <svg class="tunnel" id="tunnel" aria-hidden="true" focusable="false"></svg>
+    <ol class="chambers" id="chambers"></ol>
+  </div>
+</section>
+
+<!-- ============================ CONTACT ============================ -->
+<style>
+.contact { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(20px,4vw,48px); align-items: center; margin-top: 26px; }
+.envelope { padding: clamp(22px,3vw,34px); background:
+  linear-gradient(155deg, transparent 49.2%, var(--line) 49.6%, transparent 50.2%) top left / 50% 64px no-repeat,
+  linear-gradient(205deg, transparent 49.2%, var(--line) 49.6%, transparent 50.2%) top right / 50% 64px no-repeat, var(--paper); }
+.envelope h3 { font-size: clamp(38px, 5vw, 54px); margin: 24px 0 12px; }
+.addr { font: 700 clamp(15px, 2.4vw, 19px) var(--type); overflow-wrap: anywhere; margin: 0 0 16px; }
+.contact .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.contact .say p { font-size: 18px; }
+@media (max-width: 760px) { .contact { grid-template-columns: minmax(0,1fr); } }
+</style>
+<section class="band" id="contact" aria-labelledby="contact-h">
+  <h2 id="contact-h">Leave a note in the drop box</h2>
+  <div class="contact">
+    <div class="say">
+      <p>Internships, research, a weird dataset, a question about ants, a proof you think I'll enjoy: all welcome. Email is the fastest way to reach me.</p>
+      <p class="note">Tip: press <span data-kbd>Ctrl K</span> and type “email” from anywhere on the page.</p>
+    </div>
+    <div class="envelope card tape reveal" style="--tilt:-.8deg">
+      <h3>Say hi</h3>
+      <p class="addr" id="addr"></p>
+      <div class="row">
+        <a class="btn" id="mailto" href="#">Email me</a>
+        <button class="btn ghost" type="button" id="copy-email">Copy address</button>
+        <a class="btn ghost" id="li" href="#" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer { border-top: 1.5px dashed var(--line); }
+footer .band { padding-block: 28px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font: 14px var(--type); color: var(--ink-soft); }
+footer svg { width: 28px; height: 18px; color: var(--accent); vertical-align: middle; }
+</style>
+<footer>
+  <div class="band">
+    <span><svg aria-hidden="true"><use href="#ant-top"/></svg> Pressed and labelled by hand in St. Louis, MO.</span>
+    <span>Lost? <span data-kbd>Ctrl K</span> goes anywhere.</span>
+  </div>
+</footer>
+
+<!-- ============================ COMMAND PALETTE ============================ -->
+<style>
+dialog.pal { width: min(560px, calc(100vw - 24px)); padding: 0; margin: 12vh auto auto; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+dialog.pal::backdrop { background: rgba(20,18,14,.45); backdrop-filter: blur(2px); }
+dialog.pal[open] { animation: drop .22s cubic-bezier(.2,.8,.2,1); }
+@keyframes drop { from { opacity: 0; transform: translateY(-10px) rotate(-1deg); } }
+.pal input { width: 100%; padding: 16px 18px; font: 18px var(--sans); color: var(--ink); background: transparent; border: 0; border-bottom: 1.5px dashed var(--line); outline: none; }
+.pal input:focus-visible { box-shadow: inset 0 -3px 0 var(--accent); }
+.pal ul { list-style: none; margin: 0; padding: 6px; max-height: min(50vh, 380px); overflow-y: auto; }
+.pal li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+.pal li[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.pal li small { font: 12px var(--type); opacity: .75; flex: none; }
+.pal mark { background: none; color: inherit; text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
+.pal li[aria-selected="true"] mark { text-decoration-color: var(--bg); }
+.pal .empty { padding: 16px; color: var(--ink-soft); font: 14px var(--type); cursor: default; }
+.pal-foot { margin: 0; padding: 8px 16px; border-top: 1px dashed var(--line); font: 12px var(--type); color: var(--ink-soft); }
+.toast { position: fixed; left: 50%; bottom: 20px; z-index: 60; transform: translate(-50%, calc(100% + 40px)); visibility: hidden; max-width: calc(100vw - 24px); padding: 10px 16px; background: var(--ink); color: var(--bg); border-radius: 8px; font: 15px var(--type); transition: transform .3s cubic-bezier(.2,.8,.2,1); overflow-wrap: anywhere; }
+.toast.show { transform: translate(-50%, 0); visibility: visible; }
+</style>
+<dialog class="pal" id="pal" aria-label="Command palette">
+  <label for="pal-in" class="sr-only">Type a command or a place to jump to</label>
+  <input id="pal-in" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Jump somewhere, or try “theme: dark”">
+  <ul id="pal-list" role="listbox" aria-label="Commands"></ul>
+  <p class="pal-foot">↑ ↓ move · Enter run · Esc close</p>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   PAGE BEHAVIOUR. Everything below reads from SITE (top of the file).
+   Wrapped in { } so none of these names leak into the global scope.
+   ===================================================================== */
+{
+  const root = document.documentElement;
+  root.classList.add("js");
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  // Escape text before putting it into HTML strings.
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Is "reduce motion" on? Re-checked live, since people can flip it.
+  const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+  const still = () => motionQuery.matches;
+  // A seeded random number generator, so the drawings look the same every visit.
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = r => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r());
+  const cssVar = name => getComputedStyle(root).getPropertyValue(name).trim();
+
+  /* ---------- Show the right shortcut: ⌘K on Mac, Ctrl K elsewhere ---------- */
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  $$("[data-kbd]").forEach(el => el.textContent = isMac ? "⌘K" : "Ctrl K");
+
+  /* ---------- Small toast message at the bottom of the screen ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  /* ---------- Hero: one-liner and specimen label ---------- */
+  $("#one-liner").textContent = SITE.oneLiner;
+  $("#specimen-rows").innerHTML = SITE.specimen.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+
+  /* ---------- About: index card, obsession "jars", skills drawer ---------- */
+  $("#about-note").innerHTML = SITE.about.map(p => `<p>${esc(p)}</p>`).join("") + `<p class="sig">— Brandon</p>`;
+  const JAR_ICONS = {
+    ant: `<svg viewBox="0 0 56 56" aria-hidden="true"><use href="#ant-top" x="6" y="15" width="44" height="27"/></svg>`,
+    data: `<svg viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 46 H50 M8 46 V8"/><circle cx="16" cy="36" r="3" fill="currentColor"/><circle cx="24" cy="28" r="3" fill="currentColor"/><circle cx="31" cy="31" r="3" fill="currentColor"/><circle cx="38" cy="19" r="3" fill="currentColor"/><circle cx="46" cy="13" r="3" fill="currentColor"/><path d="M12 40 L48 10" stroke-dasharray="3 4"/></svg>`,
+    grad: `<svg viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M10 12 H46 L28 46 Z"/><path d="M19 22 H37" stroke-dasharray="2 4"/></svg>`
+  };
+  $("#jars").innerHTML = SITE.obsessions.map((o, i) =>
+    `<div class="jar card reveal" style="--tilt:${[-.8, .7, -.4][i % 3]}deg">${JAR_ICONS[o.icon] || ""}<div><h3>${esc(o.title)}</h3><p>${esc(o.text)}</p></div></div>`).join("");
+  $("#drawer").innerHTML = Object.entries(SITE.skills).map(([group, list]) =>
+    `<section aria-label="${esc(group)}"><h3>${esc(group)}</h3><ul class="chips">${list.map(s => `<li>${esc(s)}</li>`).join("")}</ul></section>`).join("")
+    + `<section aria-label="Clubs"><h3>Clubs</h3><ul class="clubs">${SITE.clubs.map(c => `<li>${esc(c)}</li>`).join("")}</ul></section>`;
+
+  /* ---------- Work: project "plates" ---------- */
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  const s = `fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"`;
+  const ICONS = {
+    cluster: `<svg viewBox="0 0 120 64" ${s}>${[0, 1, 2, 3].map(i => `<rect x="${4 + i * 29}" y="${6 + (i % 2) * 4}" width="24" height="44" rx="2"/><path d="M${9 + i * 29} ${16 + (i % 2) * 4} h14 M${9 + i * 29} ${22 + (i % 2) * 4} h14"/><circle cx="${16 + i * 29}" cy="${40 + (i % 2) * 4}" r="2.4" fill="currentColor"/>`).join("")}<path d="M16 60 H103" stroke-dasharray="3 4"/></svg>`,
+    eeg: `<svg viewBox="0 0 120 64" ${s}><path d="M2 34 L12 34 L16 22 L22 46 L28 14 L34 50 L40 30 L46 34 L56 34"/><path d="M62 32 h8 m-4 -4 l4 4 l-4 4"/><path d="M78 32 Q96 12 114 32 Q96 52 78 32 Z"/><circle cx="96" cy="32" r="7"/><circle cx="96" cy="32" r="2.5" fill="currentColor"/></svg>`,
+    arc: `<svg viewBox="0 0 120 64" ${s}>${[0, 1, 2].flatMap(r => [0, 1, 2].map(c => `<rect x="${6 + c * 16}" y="${6 + r * 18}" width="13" height="15" ${(r + c) % 2 ? 'fill="currentColor"' : ""}/>`)).join("")}<path d="M58 32 h10 m-4 -4 l4 4 l-4 4"/>${[0, 1, 2].flatMap(r => [0, 1, 2].map(c => `<rect x="${76 + c * 14}" y="${6 + r * 18}" width="11" height="15" ${(r + c) % 2 ? "" : 'fill="currentColor"'}/>`)).join("")}</svg>`,
+    game: `<svg viewBox="0 0 120 64" ${s}><path d="M22 18 H62 Q78 18 80 36 Q82 54 70 54 Q62 54 56 44 H28 Q22 54 14 54 Q2 54 4 36 Q6 18 22 18 Z"/><path d="M20 30 v12 M14 36 h12"/><circle cx="58" cy="32" r="2.6" fill="currentColor"/><circle cx="66" cy="38" r="2.6" fill="currentColor"/><path d="M92 46 q8 -24 22 -30 M100 46 q2 -10 8 -14" stroke-dasharray="3 4"/></svg>`,
+    art: `<svg viewBox="0 0 120 64"><use href="#ant-top" x="0" y="8" width="76" height="46"/><g ${s}><path d="M86 56 L110 8 L116 11 L92 59 Z"/><path d="M86 56 L84 62 L92 59"/></g></svg>`
+  };
+  $("#plates").innerHTML = SITE.projects.map((p, i) => `
+    <article class="pcard card reveal" style="--tilt:${[-1.2, .9, -.6, 1.1, -.9][i % 5]}deg">
+      <div class="phead"><span class="pno type">Plate ${ROMAN[i] || i + 1}</span><span class="stamp">${esc(p.status)}</span></div>
+      <div class="picon" aria-hidden="true">${ICONS[p.icon] || ""}</div>
+      <h3>${esc(p.title)}</h3>
+      <p>${esc(p.blurb)}</p>
+      <ul class="chips" aria-label="Tools used">${p.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      ${p.placeholder ? `<p class="ph">placeholder entry: swap in your real art</p>` : ""}
+      ${p.link ? `<a class="more" href="${esc(p.link.href)}">${esc(p.link.label)} →</a>` : ""}
+    </article>`).join("");
+
+  /* ---------- Contact ---------- */
+  $("#addr").textContent = SITE.email;
+  $("#mailto").href = "mailto:" + SITE.email;
+  $("#li").href = SITE.linkedin;
+  async function copyEmail() {
+    try { await navigator.clipboard.writeText(SITE.email); toast("Copied: " + SITE.email); }
+    catch (e) { toast("Couldn't copy here. The address is " + SITE.email); }
+  }
+  $("#copy-email").addEventListener("click", copyEmail);
+  function openLink(href, newTab) {
+    const a = document.createElement("a"); a.href = href;
+    if (newTab) { a.target = "_blank"; a.rel = "noopener"; }
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- Reveal cards as they scroll into view ---------- */
+  const revealObs = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); revealObs.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  $$(".reveal").forEach(el => still() ? el.classList.add("in") : revealObs.observe(el));
+
+  /* ---------- Highlight the nav tab for the section on screen ---------- */
+  const navObs = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + e.target.id ? "true" : "false"));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  $$("main > section").forEach(sec => navObs.observe(sec));
+
+  /* ---------- Hero trail ant: freeze it if motion is reduced ---------- */
+  const trail = $("#trail");
+  function syncTrail() { if (still()) { trail.pauseAnimations(); trail.setCurrentTime(9); } else trail.unpauseAnimations(); }
+  syncTrail();
+
+  /* =====================================================================
+     FEATURE 1: RECORDED DEMO PLAYER
+     A list of timed events. A clock (requestAnimationFrame) moves forward
+     while playing, and fires each event once its time has passed.
+     ===================================================================== */
+  const NODES = [ // PLACEHOLDER: invented node names and parts
+    ["kitchen-table", "i5-4590 · GTX 970"], ["garage-1", "i7-3770 · GTX 1060"],
+    ["garage-2", "Ryzen 5 1600 · RX 580"], ["dorm-closet", "i5-6500 · GTX 960"]];
+  const screen = $("#dscreen"), cursor = $("#dcursor"), dlog = $("#dlog"), dcap = $("#dcap");
+  const DUR = 13000;
+  let t = 0, fired = 0, playing = false, last = 0, nodesN = 1;
+
+  function moveTo(sel) {
+    const r = $(sel).getBoundingClientRect(), b = screen.getBoundingClientRect();
+    cursor.style.transform = `translate(${r.left - b.left + r.width * .55}px, ${r.top - b.top + r.height * .45}px)`;
+  }
+  function click(sel) {
+    cursor.classList.remove("click"); void cursor.getBoundingClientRect(); cursor.classList.add("click");
+    const el = $(sel); el.classList.add("pressed"); setTimeout(() => el.classList.remove("pressed"), 160);
+  }
+  function log(line) {
+    const d = document.createElement("div"); d.textContent = line; dlog.appendChild(d);
+    while (dlog.children.length > 6) dlog.firstChild.remove();
+  }
+  function setNodes(state) { $$(".pill", screen).forEach(p => { p.className = "pill " + state; p.textContent = state; }); }
+  function caption(text) { dcap.textContent = text; }
+
+  const EVENTS = [
+    { t: 0, cap: "Four salvaged desktops, idling on a home network.", run() {} },
+    { t: 700, run: () => moveTo("#d-script") },
+    { t: 1500, cap: "Pick the job: a small ResNet on CIFAR-10.", run() { click("#d-script"); $("#d-script-v").textContent = "train_resnet.sh"; } },
+    { t: 2300, run: () => moveTo("#d-plus") },
+    { t: 2900, cap: "Ask the scheduler for all four nodes.", run() { click("#d-plus"); $("#d-n").textContent = ++nodesN; } },
+    { t: 3300, run() { click("#d-plus"); $("#d-n").textContent = ++nodesN; } },
+    { t: 3700, run() { click("#d-plus"); $("#d-n").textContent = ++nodesN; } },
+    { t: 4500, run: () => moveTo("#d-submit") },
+    { t: 5200, cap: "sbatch hands the job to SLURM…", run() { click("#d-submit"); log("$ sbatch -N 4 train_resnet.sh"); log("Submitted batch job 4127"); } },
+    { t: 6000, cap: "…which spreads it across every node. MPI keeps the gradients in sync.", run() { setNodes("alloc"); log("[slurm] 4127 → " + NODES.map(n => n[0]).join(", ")); } },
+    { t: 7100, run: () => log("epoch 1/4   loss 1.62   acc 0.41") },
+    { t: 8300, run: () => log("epoch 2/4   loss 1.08   acc 0.62") },
+    { t: 9500, run: () => log("epoch 3/4   loss 0.81   acc 0.72") },
+    { t: 10700, run: () => log("epoch 4/4   loss 0.66   acc 0.77") },
+    { t: 11200, cap: "Done. Slower than one good GPU, faster than any one of these old boxes, and built from parts headed for e-waste.", run() { setNodes("done"); log("[slurm] job 4127 COMPLETED"); } },
+    { t: 12000, run() { const b = screen.getBoundingClientRect(); cursor.style.transform = `translate(${b.width * .72}px, ${b.height * .6}px)`; } }
+  ];
+  // The transcript is generated from the same captions, so they never drift apart.
+  $("#dtranscript").innerHTML = EVENTS.filter(e => e.cap).map(e => `<li>${esc(e.cap)}</li>`).join("");
+
+  function resetDemo() {
+    t = 0; fired = 0; nodesN = 1;
+    $("#d-script-v").textContent = "choose…"; $("#d-n").textContent = "1"; dlog.innerHTML = "";
+    $("#dnodes").innerHTML = NODES.map(([n, hw]) => `<div class="node"><b>${esc(n)}</b><span class="pill">idle</span><small>${esc(hw)}</small><div class="nbar"><span></span></div></div>`).join("");
+    const b = screen.getBoundingClientRect();
+    cursor.style.transform = `translate(${b.width * .6}px, ${Math.max(40, b.height - 70)}px)`;
+    paintDemo();
+  }
+  function paintDemo() {
+    $("#dprog").style.width = (t / DUR * 100) + "%";
+    const sec = Math.floor(t / 1000); $("#dclock").textContent = `0:${String(sec).padStart(2, "0")} / 0:13`;
+    // Node load bars fill during the training window, each at a slightly different pace.
+    const p = Math.max(0, Math.min(1, (t - 6000) / 5200));
+    $$(".nbar span", screen).forEach((bar, i) => bar.style.width = (Math.min(1, p * (1 + i * .06)) * 100) + "%");
+  }
+  function tick(now) {
+    if (!playing) return;
+    t += Math.min(64, now - last); last = now;
+    while (fired < EVENTS.length && EVENTS[fired].t <= t) { const e = EVENTS[fired++]; if (e.cap) caption(e.cap); e.run(); }
+    paintDemo();
+    if (t >= DUR) { t = DUR; paintDemo(); setPlaying(false); return; }
+    requestAnimationFrame(tick);
+  }
+  function setPlaying(on) {
+    if (on && t >= DUR) resetDemo();
+    playing = on; $("#dplay").textContent = on ? "Pause" : "Play"; $("#dplay").setAttribute("aria-pressed", String(on));
+    $("#dframe").classList.toggle("playing", on);
+    if (on) { last = performance.now(); requestAnimationFrame(tick); }
+  }
+  function replayDemo() { resetDemo(); caption(EVENTS[0].cap); setPlaying(true); }
+
+  if (SITE.demo.video) {
+    // A real recording was provided: show it instead of the reenactment.
+    screen.removeAttribute("aria-hidden");
+    screen.innerHTML = `<video src="${esc(SITE.demo.video)}" controls muted playsinline preload="metadata" aria-label="Screen recording of the cluster dashboard"></video>`;
+    $(".dctl").hidden = true; dcap.textContent = "";
+  } else {
+    resetDemo();
+    $("#dplay").addEventListener("click", () => setPlaying(!playing));
+    $("#dreplay").addEventListener("click", replayDemo);
+    // Autoplay once, the first time the player is mostly on screen (unless motion is reduced).
+    const demoObs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !still()) { setPlaying(true); demoObs.disconnect(); }
+    }, { threshold: .6 });
+    demoObs.observe($("#dframe"));
+  }
+
+  /* =====================================================================
+     FEATURE 2: SCROLLYTELLING
+     The figure is sticky; each text step reports when it reaches the
+     middle of the screen, and the dots move to that step's layout.
+     ===================================================================== */
+  const R = rng(42), N = 110;
+  const centres = [[118, 128], [288, 112], [206, 292]];
+  const outliers = [[52, 48], [362, 214], [64, 336], [356, 352], [206, 40], [40, 210], [300, 300]];
+  const dots = [];
+  for (let i = 0; i < N; i++) {
+    const isOut = i < outliers.length, k = i % 3;
+    const raw = [200 + gauss(R) * 95, 205 + gauss(R) * 80];
+    const loose = isOut ? outliers[i].map(v => (v + 200) / 2 + gauss(R) * 10) : [centres[k][0] + gauss(R) * 36, centres[k][1] + gauss(R) * 32];
+    const tight = isOut ? outliers[i] : [centres[k][0] + gauss(R) * 15, centres[k][1] + gauss(R) * 14];
+    dots.push({ k, isOut, pos: [raw, loose, tight, tight].map(([x, y]) => [Math.max(30, Math.min(380, x)), Math.max(26, Math.min(374, y))]) });
+  }
+  const NS = "http://www.w3.org/2000/svg";
+  const gDots = $("#s-dots"), gC = $("#s-cents");
+  dots.forEach((d, i) => {
+    const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 4.6); c.setAttribute("class", "dot"); c.style.setProperty("--i", i);
+    gDots.appendChild(c); d.el = c;
+    if (d.isOut) { const ring = document.createElementNS(NS, "circle"); ring.setAttribute("r", 11); ring.setAttribute("class", "ring"); ring.setAttribute("cx", d.pos[3][0]); ring.setAttribute("cy", d.pos[3][1]); gDots.appendChild(ring); d.ring = ring; }
+  });
+  gC.innerHTML = centres.map(([x, y]) => `<path class="cent" d="M${x - 9} ${y} h18 M${x} ${y - 9} v18"/>`).join("");
+  const CLUSTER_FILL = ["var(--accent-2)", "var(--ink-soft)", "var(--ink)"];
+  const LABELS = ["x ∈ ℝ⁴⁸, squashed to 2-D", "z = f_enc(x) ∈ ℝ²", "clusters tighten in z", "far from every μ → flag"];
+  function showStep(n) {
+    dots.forEach(d => {
+      const [x, y] = d.pos[n];
+      d.el.style.transform = `translate(${x}px, ${y}px)`;
+      d.el.style.fill = n >= 3 && d.isOut ? "var(--accent)" : n >= 2 && !d.isOut ? CLUSTER_FILL[d.k] : "var(--ink)";
+      d.el.style.opacity = n === 0 ? .75 : 1;
+      if (d.ring) d.ring.style.opacity = n >= 3 ? 1 : 0;
+    });
+    $$(".cent", gC).forEach(c => c.style.opacity = n >= 2 ? 1 : 0);
+    $$("#s-axes *").forEach(a => a.style.opacity = n >= 1 ? 1 : .25);
+    $("#s-label").textContent = LABELS[n];
+    $$("#s-pips i").forEach((p, i) => p.classList.toggle("on", i <= n));
+    $$(".sstep").forEach(st => st.classList.toggle("active", +st.dataset.step === n));
+  }
+  showStep(0);
+  const stepObs = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) showStep(+e.target.dataset.step); }),
+    { rootMargin: "-45% 0px -45% 0px" });
+  $$(".sstep").forEach(st => stepObs.observe(st));
+
+  /* =====================================================================
+     FEATURE 4: BEFORE / AFTER SLIDER (radar scan)
+     Both canvases show the same synthetic scan. The "before" one sits on
+     top and is clipped with clip-path: inset(), driven by the range input.
+     ===================================================================== */
+  const TARGETS = [ // where the buried "pipes" are, as fractions of width/height
+    { x: .2, y: .3, s: 1, conf: .94 }, { x: .53, y: .48, s: .9, conf: .88 },
+    { x: .81, y: .27, s: .85, conf: .91 }, { x: .38, y: .76, s: .32, conf: .41 }];
+  let radarBase = null, radarKey = "";
+  function buildRadar(w, h) { // draw the grayscale radargram, pixel by pixel, at half resolution
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), r = rng(7);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let v = .9 * Math.sin(y * .9) * Math.exp(-y / (h * .04));                       // ground-surface ringing
+      v += .16 * Math.sin((y + 5 * Math.sin(x * .025)) * .23) * (.6 + .4 * Math.sin(y * .02)); // soil layers
+      for (const T of TARGETS) {                                                        // hyperbolas
+        const dx = x - T.x * w, apex = T.y * h, a = h * .07;
+        const d = y - (apex + Math.sqrt(a * a + (dx * .75) ** 2) - a);
+        if (d > -3 && d < 50) v += T.s * Math.sin(d * .55) * Math.exp(-(d + 3) / 13) * Math.exp(-Math.abs(dx) / (w * .16));
+      }
+      v += (r() - .5) * .42;                                                            // sensor noise
+      const g = Math.max(0, Math.min(255, 128 + v * 92)), i = (y * w + x) * 4;
+      img.data[i] = g; img.data[i + 1] = g; img.data[i + 2] = g * .97; img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0); return c;
+  }
+  function drawRadar() {
+    const box = $("#ba"), W = box.clientWidth, H = box.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (!W || !H) return;
+    const key = Math.round(W / 2) + "x" + Math.round(H / 2);
+    if (key !== radarKey) { radarBase = buildRadar(Math.round(W / 2), Math.round(H / 2)); radarKey = key; }
+    const green = cssVar("--accent-2"), rust = cssVar("--accent"), onAccent = cssVar("--on-accent");
+    ["#ba-before", "#ba-after"].forEach((sel, n) => {
+      const cv = $(sel); cv.width = W * dpr; cv.height = H * dpr;
+      const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(radarBase, 0, 0, W, H);
+      if (n === 0) return; // "before" is just the raw scan
+      ctx.fillStyle = green; ctx.globalAlpha = .08; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      ctx.font = `600 ${W < 520 ? 11 : 13}px "Instrument Sans", sans-serif`;
+      TARGETS.forEach(T => {
+        const low = T.conf < .6, bw = W * .17, x = T.x * W - bw / 2, y = T.y * H - H * .05, bh = H * .24;
+        ctx.lineWidth = 2.5; ctx.strokeStyle = low ? rust : green; ctx.setLineDash(low ? [6, 5] : []);
+        ctx.strokeRect(x, y, bw, bh); ctx.setLineDash([]);
+        const label = (low ? "maybe? " : "utility ") + T.conf.toFixed(2), tw = ctx.measureText(label).width + 12;
+        ctx.fillStyle = low ? rust : green; ctx.fillRect(x - 1.25, y - 20, tw, 20);
+        ctx.fillStyle = onAccent; ctx.fillText(label, x + 5, y - 6);
+      });
+    });
+  }
+  const range = $("#ba-range"), baBox = $("#ba");
+  function setDivider() { baBox.style.setProperty("--x", range.value + "%"); range.setAttribute("aria-valuetext", range.value + "% raw scan"); }
+  range.addEventListener("input", setDivider); setDivider();
+  const baObs = new ResizeObserver(drawRadar); baObs.observe(baBox);
+  if (document.fonts) document.fonts.ready.then(drawRadar);
+
+  /* ---------- Theme (used by the command palette) ---------- */
+  function setTheme(choice) {
+    try { choice === "system" ? localStorage.removeItem("bg-theme") : localStorage.setItem("bg-theme", choice); } catch (e) {}
+    root.dataset.theme = choice === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : choice;
+    drawRadar(); // the canvas picks up the new colours
+    toast("Theme: " + choice);
+  }
+
+  /* =====================================================================
+     TIMELINE: THE BURROW
+     Chambers are an ordered list. An SVG tunnel is drawn behind them,
+     threading through each one, and an ant walks down it as you scroll.
+     ===================================================================== */
+  const exp = [...SITE.experience].sort((a, b) => a.year - b.year);
+  const lastDug = Math.max(0, exp.filter(e => !e.future).length - 1);
+  $("#chambers").innerHTML = exp.map((e, i) => `
+    <li class="chamber${e.future ? " future" : ""}">
+      <span class="depth" aria-hidden="true">depth −${((i + 1) * .3).toFixed(1)} m</span>
+      ${e.future ? `<span class="dig">not yet excavated</span>` : ""}
+      <div class="yr">${esc(e.year)}</div>
+      <div class="when">${esc(e.when)} · ${esc(e.place)}</div>
+      <h3>${esc(e.title)}</h3>
+      <div class="org">${esc(e.org)}</div>
+      <p>${esc(e.note)}</p>
+      <ul class="chips">${(e.tags || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    </li>`).join("");
+  // Grass tufts along the surface line.
+  const gr = rng(3); let gd = "";
+  for (let x = 6; x < 1200; x += 14 + gr() * 22) gd += `M${x.toFixed(0)} 30 l${(gr() * 6 - 3).toFixed(1)} -${(8 + gr() * 14).toFixed(0)} `;
+  $("#grass").setAttribute("d", gd);
+
+  const bbox = $("#burrow-box"), tunnel = $("#tunnel");
+  let tunnelPath = null, walker = null;
+  function drawTunnel() {
+    const W = bbox.clientWidth, H = bbox.clientHeight, wide = W > 700;
+    const lis = $$(".chamber", bbox);
+    const x0 = wide ? W / 2 : 22;
+    const pts = lis.map((li, i) => ({ x: x0 + (wide ? (i % 2 ? 16 : -16) : (i % 2 ? 5 : -5)), y: li.offsetTop + Math.min(70, li.offsetHeight / 2), li, i }));
+    let d = `M${x0} -10`, prev = { x: x0, y: -10 };
+    pts.forEach(p => { const my = (prev.y + p.y) / 2; d += ` C${prev.x} ${my}, ${p.x} ${my}, ${p.x} ${p.y}`; prev = p; });
+    d += ` C${prev.x} ${prev.y + 40}, ${prev.x + 10} ${H - 20}, ${prev.x} ${H - 6}`;
+    // A short side branch from the main tunnel into each chamber.
+    const branches = pts.map(p => {
+      const edge = wide && p.i % 2 === 0 ? p.li.offsetLeft + p.li.offsetWidth - 6 : p.li.offsetLeft + 6;
+      return `M${p.x} ${p.y} Q${(p.x + edge) / 2} ${p.y + 10}, ${edge} ${p.y}`;
+    }).join(" ");
+    tunnel.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    tunnel.innerHTML = `<path class="wall" d="${d} ${branches}"/><path class="hollow" d="${d} ${branches}"/><path id="tunnel-main" d="${d}" fill="none" stroke="none"/>
+      <g id="walker" class="walker"><use href="#ant-top" x="-20" y="-12" width="40" height="24"/></g>`;
+    tunnelPath = $("#tunnel-main"); walker = $("#walker");
+    placeWalker();
+  }
+  function placeWalker() {
+    if (!tunnelPath) return;
+    const L = tunnelPath.getTotalLength();
+    let f;
+    if (still()) { // no scroll motion: park the ant at the most recent real chamber
+      const li = $$(".chamber", bbox)[lastDug]; f = Math.min(1, (li.offsetTop + 70) / bbox.clientHeight);
+    } else {
+      const r = bbox.getBoundingClientRect(); f = Math.max(0, Math.min(1, (innerHeight * .55 - r.top) / r.height));
+    }
+    const a = tunnelPath.getPointAtLength(L * f), b = tunnelPath.getPointAtLength(Math.min(L, L * f + 2));
+    const ang = b.x === a.x && b.y === a.y ? 90 : Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    walker.setAttribute("transform", `translate(${a.x} ${a.y}) rotate(${ang})`);
+  }
+  const tunnelObs = new ResizeObserver(drawTunnel); tunnelObs.observe(bbox);
+  let walkQueued = false;
+  addEventListener("scroll", () => { if (!walkQueued) { walkQueued = true; requestAnimationFrame(() => { walkQueued = false; placeWalker(); }); } }, { passive: true });
+  motionQuery.addEventListener("change", () => { syncTrail(); placeWalker(); });
+
+  /* =====================================================================
+     FEATURE 3: COMMAND PALETTE (Ctrl/⌘ K)
+     A list of actions, filtered by a small fuzzy matcher as you type.
+     ===================================================================== */
+  const go = id => () => { document.getElementById(id).scrollIntoView({ behavior: still() ? "auto" : "smooth" }); };
+  const ACTIONS = [
+    { label: "Go to: cover", hint: "top", run: go("top") },
+    { label: "Go to: field notes", hint: "about", run: go("about") },
+    { label: "Go to: plates", hint: "projects", run: go("work") },
+    { label: "Go to: recorded demo", hint: "cluster", run: go("demo") },
+    { label: "Go to: field study", hint: "scrolly", run: go("field-study") },
+    { label: "Go to: radar before / after", hint: "slider", run: go("radar") },
+    { label: "Go to: the burrow", hint: "timeline", run: go("burrow") },
+    { label: "Go to: contact", hint: "say hi", run: go("contact") },
+    { label: "theme: dark", hint: "night notebook", run: () => setTheme("dark") },
+    { label: "theme: light", hint: "day notebook", run: () => setTheme("light") },
+    { label: "theme: system", hint: "follow device", run: () => setTheme("system") },
+    { label: "email me", hint: "opens mail", run: () => { openLink("mailto:" + SITE.email); toast("Opening mail… address: " + SITE.email); } },
+    { label: "copy email address", hint: "clipboard", run: copyEmail },
+    { label: "open LinkedIn", hint: "new tab", run: () => openLink(SITE.linkedin, true) },
+    { label: "replay the demo", hint: "garage cluster", run: () => { go("demo")(); if (!SITE.demo.video) replayDemo(); } }
+  ];
+  // Fuzzy match: every typed letter must appear in order. Runs of consecutive
+  // letters and matches at word starts score higher. Returns null if no match.
+  function fuzzy(q, text) {
+    const tx = text.toLowerCase(); let score = 0, ti = 0, run = 0; const hits = [];
+    for (const ch of q.toLowerCase()) {
+      if (ch === " ") continue;
+      const at = tx.indexOf(ch, ti); if (at < 0) return null;
+      run = at === ti ? run + 1 : 0; score += 1 + run * 2 + (at === 0 || /[\s:/]/.test(tx[at - 1]) ? 3 : 0) - (at - ti) * .05;
+      hits.push(at); ti = at + 1;
+    }
+    return { score, hits };
+  }
+  const pal = $("#pal"), pin = $("#pal-in"), plist = $("#pal-list");
+  let shown = [], sel = 0, opener = null;
+  function renderPal() {
+    const q = pin.value.trim();
+    shown = ACTIONS.map(a => ({ a, m: q ? fuzzy(q, a.label + " " + a.hint) : { score: 0, hits: [] } }))
+      .filter(x => x.m).sort((x, y) => y.m.score - x.m.score);
+    sel = Math.min(sel, Math.max(0, shown.length - 1));
+    plist.innerHTML = shown.length ? shown.map((x, i) => {
+      const hit = new Set(x.m.hits);
+      const label = [...x.a.label].map((c, j) => hit.has(j) ? `<mark>${esc(c)}</mark>` : esc(c)).join("");
+      return `<li role="option" id="opt-${i}" aria-selected="${i === sel}" data-i="${i}"><span>${label}</span><small>${esc(x.a.hint)}</small></li>`;
+    }).join("") : `<li class="empty" role="option" aria-disabled="true" aria-selected="false">No match. Try “dark”, “email” or “burrow”.</li>`;
+    if (shown.length) pin.setAttribute("aria-activedescendant", "opt-" + sel); else pin.removeAttribute("aria-activedescendant");
+    const cur = $("#opt-" + sel); if (cur) cur.scrollIntoView({ block: "nearest" });
+  }
+  function openPal() { if (pal.open) return; opener = document.activeElement; pin.value = ""; sel = 0; renderPal(); pal.showModal(); pin.focus(); }
+  function closePal() { if (pal.open) pal.close(); }
+  function runSel(i) { const x = shown[i]; if (!x) return; closePal(); x.a.run(); }
+  pal.addEventListener("close", () => { if (opener && opener.focus) opener.focus(); });
+  pal.addEventListener("click", e => { if (e.target === pal) closePal(); }); // click on the backdrop
+  plist.addEventListener("click", e => { const li = e.target.closest("li[data-i]"); if (li) runSel(+li.dataset.i); });
+  pin.addEventListener("input", () => { sel = 0; renderPal(); });
+  pin.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); renderPal(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(1, shown.length); renderPal(); }
+    else if (e.key === "Enter") { e.preventDefault(); runSel(sel); }
+  });
+  $$("[data-open-palette]").forEach(b => b.addEventListener("click", openPal));
+  addEventListener("keydown", e => {
+    const ae = document.activeElement;
+    const typing = ae && (/INPUT|TEXTAREA|SELECT/.test(ae.tagName) || ae.isContentEditable);
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.open ? closePal() : openPal(); }
+    else if (e.key === "/" && !typing && !pal.open) { e.preventDefault(); openPal(); }
+  });
+}
+</script>
+</body>
+</html>
