@@ -1,0 +1,92 @@
+-- ===========================================================================
+-- Brandon's Nook: blog database
+-- Paste this whole file into Supabase → SQL Editor → New query → Run.
+-- It creates posts, comments and reactions, and row-level security rules so:
+--   • anyone can read published posts, comments and reaction counts
+--   • anyone can comment on or react to a published post
+--   • only admins (you) can write, edit, delete posts or moderate comments
+-- Safe to run once on a new project.
+-- ===========================================================================
+
+-- Who counts as an admin. You add yourself after signing up (see README).
+create table public.admins (
+  user_id uuid primary key references auth.users on delete cascade
+);
+alter table public.admins enable row level security;
+create policy "an admin can see their own row" on public.admins
+  for select using (auth.uid() = user_id);
+
+-- True when the signed-in user is in admins. "security definer" lets the
+-- policies below call it without being able to read the admins table.
+create or replace function public.is_admin() returns boolean
+  language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.admins where user_id = auth.uid()) $$;
+
+-- ---------------------------------------------------------------- posts
+create table public.posts (
+  id          uuid primary key default gen_random_uuid(),
+  slug        text not null unique check (slug ~ '^[a-z0-9-]{1,80}$'),
+  title       text not null check (char_length(title) between 1 and 140),
+  note_color  text not null default 'yellow' check (note_color in ('yellow','pink','blue','green','orange')),
+  body_md     text not null default '' check (char_length(body_md) <= 100000),
+  published   boolean not null default false,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+alter table public.posts enable row level security;
+create policy "read published posts (admins read drafts too)" on public.posts
+  for select using (published or public.is_admin());
+create policy "admins write posts" on public.posts
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- ---------------------------------------------------------------- comments
+create table public.comments (
+  id          bigint generated always as identity primary key,
+  post_id     uuid not null references public.posts on delete cascade,
+  name        text not null check (char_length(btrim(name)) between 1 and 60),
+  body        text not null check (char_length(btrim(body)) between 1 and 2000),
+  hidden      boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+create index comments_post_idx on public.comments (post_id, created_at);
+alter table public.comments enable row level security;
+create policy "read visible comments on published posts" on public.comments
+  for select using (
+    public.is_admin()
+    or (not hidden and exists (select 1 from public.posts p where p.id = post_id and p.published))
+  );
+create policy "anyone comments on a published post" on public.comments
+  for insert with check (
+    not hidden and exists (select 1 from public.posts p where p.id = post_id and p.published)
+  );
+create policy "admins hide comments" on public.comments
+  for update using (public.is_admin()) with check (public.is_admin());
+create policy "admins delete comments" on public.comments
+  for delete using (public.is_admin());
+
+-- A simple brake on comment floods: at most 20 new comments per post per minute.
+create or replace function public.comment_brake() returns trigger language plpgsql as $$
+begin
+  if (select count(*) from public.comments
+      where post_id = new.post_id and created_at > now() - interval '1 minute') >= 20 then
+    raise exception 'Too many comments right now. Try again in a minute.';
+  end if;
+  return new;
+end $$;
+create trigger comment_brake before insert on public.comments
+  for each row execute function public.comment_brake();
+
+-- ---------------------------------------------------------------- reactions
+create table public.reactions (
+  post_id     uuid not null references public.posts on delete cascade,
+  emoji       text not null check (emoji in ('👍','❤️','🤯','💡','🐜')),
+  client_id   text not null check (char_length(client_id) between 8 and 64),
+  created_at  timestamptz not null default now(),
+  primary key (post_id, emoji, client_id)      -- one of each emoji per browser
+);
+alter table public.reactions enable row level security;
+create policy "read reactions" on public.reactions for select using (true);
+create policy "anyone reacts to a published post" on public.reactions
+  for insert with check (exists (select 1 from public.posts p where p.id = post_id and p.published));
+create policy "admins clear reactions" on public.reactions
+  for delete using (public.is_admin());

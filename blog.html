@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The board · Brandon's Nook</title>
+<meta name="claude:search" content="The blog of a cozy pixel-art personal website: posts written as sticky notes, each opening to a full article on a sheet of paper with emoji reactions and visitor comments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/nook.css">
+<script src="assets/content.js"></script>
+<script src="assets/config.js"></script>
+<style>
+/* The blog is a sheet of paper pinned to the nook's wall. */
+body { min-height: 100%; background: repeating-linear-gradient(90deg, var(--wall) 0 30px, var(--wall-2) 30px 34px); }
+.bar { display: flex; align-items: center; gap: 14px; padding: 8px max(3vw, 12px); background: var(--wain-d); color: #fff1d8; box-shadow: 0 var(--px) 0 var(--ink); }
+.bar a { color: #fff1d8; text-decoration: none; font: 20px var(--vt); min-height: 44px; display: inline-flex; align-items: center; }
+.bar .name { font: 700 22px var(--pix); margin-left: auto; }
+main { max-width: 860px; margin: 0 auto; padding: clamp(20px, 4vw, 44px) 14px 80px; }
+.paper { background: var(--paper); color: var(--ink); padding: clamp(20px, 5vw, 48px); position: relative; }
+.paper::before { content: ""; position: absolute; top: -12px; left: 50%; width: 120px; height: 24px; margin-left: -60px; background: rgba(214, 196, 146, .85); transform: rotate(-2deg); }
+h1 { font: 700 clamp(30px, 6vw, 46px)/1.05 var(--pix); margin: 0 0 8px; text-wrap: balance; }
+.prose { font: 18px/1.75 var(--read); margin-top: 22px; }
+.prose h2, .prose h3 { font-family: var(--pix); line-height: 1.15; margin: 1.6em 0 .4em; }
+.prose img { max-width: 100%; height: auto; }
+.prose pre { overflow-x: auto; background: #2b1d14; color: #fff3dc; padding: 14px; font-size: 15px; }
+.prose code { font-size: .9em; background: var(--paper-2); padding: 1px 4px; }
+.prose pre code { background: none; padding: 0; }
+.prose blockquote { margin: 1em 0; padding: 4px 16px; border-left: var(--px) solid var(--brass); color: var(--ink-soft); }
+.prose a { color: var(--blue); }
+.reacts { display: flex; flex-wrap: wrap; gap: 10px; margin: 30px 0 6px; padding-top: 20px; border-top: 3px dashed rgba(43, 29, 20, .2); }
+.reacts button { min-height: 44px; min-width: 64px; padding: 4px 12px; border: 3px solid var(--ink); background: #fff; cursor: pointer; font: 20px var(--vt); display: inline-flex; align-items: center; gap: 6px; }
+.reacts button[aria-pressed="true"] { background: var(--brass); }
+.reacts button span:first-child { font-size: 20px; }
+h2.c { font: 700 26px var(--pix); margin: 34px 0 12px; }
+.comments { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 12px; }
+.comments li { background: #fff; padding: 12px 14px; border-left: var(--px) solid var(--teal); font: 16.5px/1.6 var(--read); white-space: pre-wrap; overflow-wrap: anywhere; }
+.comments b { display: block; font: 700 16px var(--pix); white-space: normal; }
+form { display: grid; gap: 10px; }
+label { font: 20px var(--vt); }
+input, textarea { width: 100%; font: 16px var(--read); padding: 10px 12px; border: 3px solid var(--ink); background: #fff; color: var(--ink); }
+textarea { min-height: 120px; resize: vertical; }
+.hp { position: absolute; left: -9999px; }
+.msg { font: 20px var(--vt); min-height: 1.2em; margin: 0; }
+.demo-note { font: 20px var(--vt); background: var(--ink); color: var(--paper); padding: 8px 14px; margin: 0 0 22px; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 24px; padding: 28px; background: #3f6b4e; }
+.note { display: flex; flex-direction: column; aspect-ratio: 1; padding: 20px 14px 12px; text-decoration: none; color: var(--ink); background: var(--nc); transform: rotate(var(--r)); box-shadow: var(--px) var(--px) 0 rgba(0, 0, 0, .25); transition: transform .2s steps(3); }
+.note:hover, .note:focus-visible { transform: rotate(0) translateY(-6px); }
+.note b { font: 700 19px/1.15 var(--pix); }
+.note .meta { margin-top: auto; }
+.page-title { font: 700 clamp(30px, 6vw, 44px) var(--pix); color: var(--text); margin: 0 0 18px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html#board">◀ Back to the board</a>
+  <a class="name" href="index.html">Brandon's Nook</a>
+</header>
+<main id="main" aria-live="polite"><p class="meta">Unpinning…</p></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@18.3.0/lib/marked.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script src="assets/blogcore.js"></script>
+<script>
+{
+  const esc = Blog.esc, main = document.getElementById("main");
+  const demoNote = Blog.live ? "" : `<p class="demo-note">Demo mode: the blog isn't connected to Supabase yet, so reactions and comments only save in your own browser.</p>`;
+  const slug = new URLSearchParams(location.search).get("p");
+  const TILT = [-3, 2, -1.5, 3, -2.5, 1.5];
+
+  // No ?p= → show every post as a sticky note.
+  async function showList() {
+    const posts = await Blog.listPosts();
+    document.title = "The board · Brandon's Nook";
+    main.innerHTML = `<h1 class="page-title">Everything on the board</h1>${demoNote}
+      <div class="list">${posts.length ? posts.map((p, i) => `<a class="note" href="?p=${encodeURIComponent(p.slug)}" style="--nc:${Blog.COLORS[p.note_color] || Blog.COLORS.yellow};--r:${TILT[i % TILT.length]}deg">
+        <b>${esc(p.title)}</b><span class="meta">${esc(Blog.fmtDate(p.created_at))} · ${p.comment_count || 0} comments</span></a>`).join("")
+        : `<p class="meta" style="color:#e9f3e4">Nothing pinned yet.</p>`}</div>`;
+  }
+
+  // ?p=slug → the post, its reactions and its comments.
+  async function showPost() {
+    const post = await Blog.getPost(slug);
+    if (!post) { main.innerHTML = `<div class="paper"><h1>This note fell off the board</h1><p>There's no post called “${esc(slug)}”. <a href="blog.html">See every post</a>.</p></div>`; return; }
+    document.title = post.title + " · Brandon's Nook";
+    main.innerHTML = `${demoNote}<article class="paper">
+        <h1>${esc(post.title)}</h1><p class="meta">${esc(Blog.fmtDate(post.created_at))}</p>
+        <div class="prose">${Blog.render(post.body_md)}</div>
+        <div class="reacts" id="reacts" role="group" aria-label="Reactions"></div>
+        <h2 class="c" id="ch">Comments</h2>
+        <ul class="comments" id="comments" aria-labelledby="ch"></ul>
+        <form id="cform" novalidate>
+          <label for="cname">Your name</label><input id="cname" maxlength="60" autocomplete="name" required>
+          <label for="cbody">Comment</label><textarea id="cbody" maxlength="2000" required></textarea>
+          <label class="hp" aria-hidden="true">Leave this empty <input id="cweb" tabindex="-1" autocomplete="off"></label>
+          <div><button class="btn pxb" type="submit">Pin my comment</button></div>
+          <p class="msg" id="cmsg" role="status"></p>
+        </form></article>`;
+    try { const n = Blog.store.get("nook-name", ""); document.getElementById("cname").value = n; } catch (e) {}
+    await Promise.all([drawReactions(post), drawComments(post)]);
+
+    document.getElementById("cform").addEventListener("submit", async e => {
+      e.preventDefault();
+      const msg = document.getElementById("cmsg"), btn = e.target.querySelector("button");
+      if (document.getElementById("cweb").value) return;               // a bot filled the hidden field
+      const name = document.getElementById("cname").value, body = document.getElementById("cbody").value;
+      btn.disabled = true; msg.textContent = "Pinning…";
+      try {
+        await Blog.addComment(post.id, name, body);
+        Blog.store.set("nook-name", name.trim());
+        document.getElementById("cbody").value = ""; msg.textContent = "Pinned. Thanks for stopping by!";
+        await drawComments(post);
+      } catch (err) { console.error(err); msg.textContent = err.message || "Couldn't pin that. Try again?"; }
+      btn.disabled = false;
+    });
+  }
+  async function drawReactions(post) {
+    const counts = await Blog.reactionCounts(post.id), mine = Blog.mine(post.id), box = document.getElementById("reacts");
+    box.innerHTML = Blog.REACTIONS.map(r => `<button type="button" data-r="${r}" aria-pressed="${mine.includes(r)}" aria-label="React ${r}, ${counts[r]} so far"><span aria-hidden="true">${r}</span><span aria-hidden="true">${counts[r]}</span></button>`).join("");
+    box.onclick = async e => {
+      const b = e.target.closest("button"); if (!b) return;
+      try { const added = await Blog.react(post.id, b.dataset.r); if (!added) toast("You already left that one"); await drawReactions(post); }
+      catch (err) { console.error(err); toast("Couldn't save that reaction"); }
+    };
+  }
+  async function drawComments(post) {
+    const list = await Blog.comments(post.id);
+    document.getElementById("ch").textContent = `Comments (${list.length})`;
+    document.getElementById("comments").innerHTML = list.length
+      ? list.map(c => `<li><b>${esc(c.name)} <span class="meta">· ${esc(Blog.fmtDate(c.created_at))}</span></b>${esc(c.body)}</li>`).join("")
+      : `<li>No comments yet. Be the first!</li>`;
+  }
+  let toastT;
+  function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+
+  (slug ? showPost() : showList()).catch(err => {
+    console.error(err);
+    main.innerHTML = `<div class="paper"><h1>The board is stuck</h1><p>Couldn't load posts right now. Try refreshing in a minute.</p></div>`;
+  });
+}
+</script>
+</body>
+</html>
