@@ -17,43 +17,48 @@ window.NOOK = {
   // PLACEHOLDER: paste your Ko-fi page, e.g. "https://ko-fi.com/yourname"
   kofi: "https://ko-fi.com/",
 
-  // Door hours on a 24-hour clock. close < open means "past midnight".
-  hours: { open: 12, close: 2 },
-
   /* ------------------------------------------------------------------------
      THE SHELF
-     status is one of: wishlist | started | complete | sufficient | owned | reference
-     (wishlist books stand on the shelf as faded "not yet" copies)
-     color/accent: the book's cloth and trim (my own designs, not the real covers)
-     motif: the little pixel picture on the cover. One of:
-       net bell spark epsilon hex network chip bubble table palette lock dice
-       matrix basis field lattice robot controller
-     thick: spine thickness in px (26-42). tall: spine height in px (160-200).
-     spine: a shorter title for the spine if the real one is long.
+     status:  wishlist | started | complete | sufficient | owned | reference
+              It's printed on each cover, and shown on the spine as a little
+              reading-progress bar (plus a ribbon bookmark for "started" and
+              sticky tabs for "reference"). Wishlist books are faded ghosts.
+     shelf:   "math" (top shelf) or "ml" (bottom shelf)
+     pages, size [height, width] in inches, binding "hard" | "soft":
+              these set each book's real proportions. PLACEHOLDER: mine are
+              approximate, from memory; check them against your copies.
+     color/accent: the book's cloth and trim. These are my own picks, not the
+              real covers: change them to match your copies if you like.
+     motif:   the pixel picture on the cover. One of: net bell spark epsilon hex
+              network chip bubble table palette lock dice matrix basis field
+              lattice robot controller
+     spine:   optional shorter title for the spine.
      ------------------------------------------------------------------------ */
   books: [
-    { title: "Understanding Deep Learning", spine: "Understanding Deep Learning", author: "Simon J.D. Prince", status: "complete", color: "#2f4f6f", accent: "#f2c14e", motif: "net", thick: 40, tall: 194 },
-    { title: "Probabilistic Machine Learning: An Introduction", spine: "Probabilistic ML: Intro", author: "Kevin P. Murphy", status: "started", color: "#7a2e3a", accent: "#f4d8a8", motif: "bell", thick: 42, tall: 198 },
-    { title: "Probabilistic Machine Learning: Advanced Topics", spine: "Probabilistic ML: Advanced", author: "Kevin P. Murphy", status: "wishlist", color: "#5c2230", accent: "#f4d8a8", motif: "bell", thick: 42, tall: 198 },
-    { title: "Spark: The Definitive Guide", spine: "Spark", author: "Bill Chambers & Matei Zaharia", status: "started", color: "#e8d6b0", accent: "#c4572f", motif: "spark", thick: 36, tall: 184, ink: "dark" },
-    { title: "Understanding Analysis", author: "Stephen Abbott", status: "complete", color: "#3e6b48", accent: "#f3e6c4", motif: "epsilon", thick: 30, tall: 176 },
-    { title: "Understanding Machine Learning: From Theory to Algorithms", spine: "Understanding Machine Learning", author: "Shai Shalev-Shwartz & Shai Ben-David", status: "wishlist", color: "#264653", accent: "#e9c46a", motif: "net", thick: 34, tall: 184 },
-    { title: "Abstract Algebra", author: "Thomas W. Judson", status: "sufficient", color: "#4b3a6b", accent: "#e8c3f0", motif: "hex", thick: 34, tall: 186 },
-    { title: "Computer Networks (6th ed.)", spine: "Computer Networks", author: "Larry Peterson & Bruce Davie", status: "sufficient", color: "#2d5d62", accent: "#bfe6dc", motif: "network", thick: 38, tall: 190 },
-    { title: "High Performance Computing", author: "Thomas Sterling, Maciej Brodowicz & Matthew Anderson", status: "complete", color: "#1f2a38", accent: "#7fd1ff", motif: "chip", thick: 36, tall: 188 },
-    { title: "Build a Large Language Model (From Scratch)", spine: "Build a Large Language Model", author: "Sebastian Raschka", status: "complete", color: "#c9643b", accent: "#fff1d6", motif: "bubble", thick: 30, tall: 180 },
-    { title: "Practical Python Data Wrangling and Data Quality", spine: "Data Wrangling & Quality", author: "Susan E. McGregor", status: "complete", color: "#f0e3c2", accent: "#3a6f8f", motif: "table", thick: 28, tall: 178, ink: "dark" },
-    { title: "Generative Deep Learning", author: "David Foster", status: "complete", color: "#2b2440", accent: "#ff9bb3", motif: "palette", thick: 32, tall: 182 },
-    { title: "Computer Security (3rd ed.)", spine: "Computer Security", author: "Wenliang Du", status: "sufficient", color: "#5a1f1f", accent: "#e9c46a", motif: "lock", thick: 38, tall: 190 },
-    { title: "Numerical Optimization (2nd ed.)", spine: "Numerical Optimization", author: "Jorge Nocedal & Stephen J. Wright", status: "wishlist", color: "#4a5a2a", accent: "#f1e7b6", motif: "bell", thick: 40, tall: 192 },
-    { title: "Convex Optimization", author: "Stephen Boyd & Lieven Vandenberghe", status: "wishlist", color: "#e3d3a8", accent: "#7a3b2a", motif: "basis", thick: 38, tall: 190, ink: "dark" },
-    { title: "All of Statistics", author: "Larry Wasserman", status: "owned", color: "#d9c27a", accent: "#3b2f1e", motif: "dice", thick: 30, tall: 176, ink: "dark" },
-    { title: "Numerical Linear Algebra", author: "Lloyd N. Trefethen & David Bau III", status: "owned", color: "#8a5a2b", accent: "#f6e3bf", motif: "matrix", thick: 30, tall: 180 },
-    { title: "Advanced Linear Algebra (3rd ed.)", spine: "Advanced Linear Algebra", author: "Steven Roman", status: "owned", color: "#3b5a8a", accent: "#ffe8a3", motif: "basis", thick: 36, tall: 186 },
-    { title: "Vector Calculus, Linear Algebra, and Differential Forms", spine: "Vector Calculus & Forms", author: "John H. Hubbard & Barbara Burke Hubbard", status: "owned", color: "#6b2f4b", accent: "#ffd1dc", motif: "field", thick: 42, tall: 196 },
-    { title: "Formal Concept Analysis", author: "Bernhard Ganter & Rudolf Wille", status: "owned", color: "#c7d3c0", accent: "#2f4a3a", motif: "lattice", thick: 28, tall: 170, ink: "dark" },
-    { title: "Deep Reinforcement Learning Hands-On (2nd ed.)", spine: "Deep RL Hands-On", author: "Maxim Lapan", status: "reference", color: "#24343f", accent: "#ffb454", motif: "robot", thick: 40, tall: 188 },
-    { title: "AI for Games (3rd ed.)", spine: "AI for Games", author: "Ian Millington", status: "reference", color: "#356b3a", accent: "#ffe066", motif: "controller", thick: 40, tall: 192 }
+    // ---- top shelf: mathematics & theory
+    { shelf: "math", title: "Understanding Analysis", author: "Stephen Abbott", status: "complete", pages: 312, size: [9.25, 6.1], binding: "hard", color: "#3e6b48", accent: "#f3e6c4", motif: "epsilon" },
+    { shelf: "math", title: "Abstract Algebra", author: "Thomas W. Judson", status: "sufficient", pages: 440, size: [9.25, 7.5], binding: "soft", color: "#4b3a6b", accent: "#e8c3f0", motif: "hex" },
+    { shelf: "math", title: "Advanced Linear Algebra (3rd ed.)", spine: "Advanced Linear Algebra", author: "Steven Roman", status: "owned", pages: 525, size: [9.25, 6.1], binding: "hard", color: "#3b5a8a", accent: "#ffe8a3", motif: "basis" },
+    { shelf: "math", title: "Numerical Linear Algebra", author: "Lloyd N. Trefethen & David Bau III", status: "owned", pages: 373, size: [10, 7], binding: "soft", color: "#8a5a2b", accent: "#f6e3bf", motif: "matrix" },
+    { shelf: "math", title: "Vector Calculus, Linear Algebra, and Differential Forms", spine: "Vector Calculus, Linear Algebra & Forms", author: "John H. Hubbard & Barbara Burke Hubbard", status: "owned", pages: 818, size: [10, 7], binding: "hard", color: "#6b2f4b", accent: "#ffd1dc", motif: "field" },
+    { shelf: "math", title: "All of Statistics", author: "Larry Wasserman", status: "owned", pages: 442, size: [9.25, 6.1], binding: "hard", color: "#d9c27a", accent: "#3b2f1e", motif: "dice", ink: "dark" },
+    { shelf: "math", title: "Convex Optimization", author: "Stephen Boyd & Lieven Vandenberghe", status: "wishlist", pages: 730, size: [10, 7], binding: "hard", color: "#e3d3a8", accent: "#7a3b2a", motif: "basis", ink: "dark" },
+    { shelf: "math", title: "Numerical Optimization (2nd ed.)", spine: "Numerical Optimization", author: "Jorge Nocedal & Stephen J. Wright", status: "wishlist", pages: 664, size: [9.25, 6.1], binding: "hard", color: "#4a5a2a", accent: "#f1e7b6", motif: "bell" },
+    { shelf: "math", title: "Understanding Machine Learning: From Theory to Algorithms", spine: "Understanding Machine Learning", author: "Shai Shalev-Shwartz & Shai Ben-David", status: "wishlist", pages: 410, size: [10, 7], binding: "hard", color: "#264653", accent: "#e9c46a", motif: "net" },
+    { shelf: "math", title: "Formal Concept Analysis", author: "Bernhard Ganter & Rudolf Wille", status: "owned", pages: 284, size: [9.25, 6.1], binding: "soft", color: "#c7d3c0", accent: "#2f4a3a", motif: "lattice", ink: "dark" },
+    // ---- bottom shelf: machine learning & systems
+    { shelf: "ml", title: "Understanding Deep Learning", author: "Simon J.D. Prince", status: "complete", pages: 541, size: [10, 8], binding: "hard", color: "#2f4f6f", accent: "#f2c14e", motif: "net" },
+    { shelf: "ml", title: "Probabilistic Machine Learning: An Introduction", spine: "Probabilistic Machine Learning: An Introduction", author: "Kevin P. Murphy", status: "started", pages: 864, size: [9.5, 8], binding: "hard", color: "#7a2e3a", accent: "#f4d8a8", motif: "bell" },
+    { shelf: "ml", title: "Probabilistic Machine Learning: Advanced Topics", spine: "Probabilistic Machine Learning: Advanced Topics", author: "Kevin P. Murphy", status: "wishlist", pages: 1360, size: [9.5, 8], binding: "hard", color: "#5c2230", accent: "#f4d8a8", motif: "bell" },
+    { shelf: "ml", title: "Generative Deep Learning", author: "David Foster", status: "complete", pages: 456, size: [9.19, 7], binding: "soft", color: "#2b2440", accent: "#ff9bb3", motif: "palette" },
+    { shelf: "ml", title: "Build a Large Language Model (From Scratch)", spine: "Build a Large Language Model", author: "Sebastian Raschka", status: "complete", pages: 368, size: [9.25, 7.38], binding: "soft", color: "#c9643b", accent: "#fff1d6", motif: "bubble" },
+    { shelf: "ml", title: "Deep Reinforcement Learning Hands-On (2nd ed.)", spine: "Deep RL Hands-On", author: "Maxim Lapan", status: "reference", pages: 826, size: [9.25, 7.5], binding: "soft", color: "#24343f", accent: "#ffb454", motif: "robot" },
+    { shelf: "ml", title: "AI for Games (3rd ed.)", spine: "AI for Games", author: "Ian Millington", status: "reference", pages: 620, size: [10, 7], binding: "soft", color: "#356b3a", accent: "#ffe066", motif: "controller" },
+    { shelf: "ml", title: "Practical Python Data Wrangling and Data Quality", spine: "Data Wrangling & Data Quality", author: "Susan E. McGregor", status: "complete", pages: 416, size: [9.19, 7], binding: "soft", color: "#f0e3c2", accent: "#3a6f8f", motif: "table", ink: "dark" },
+    { shelf: "ml", title: "Spark: The Definitive Guide", spine: "Spark: The Definitive Guide", author: "Bill Chambers & Matei Zaharia", status: "started", pages: 600, size: [9.19, 7], binding: "soft", color: "#e8d6b0", accent: "#c4572f", motif: "spark", ink: "dark" },
+    { shelf: "ml", title: "High Performance Computing", author: "Thomas Sterling, Maciej Brodowicz & Matthew Anderson", status: "complete", pages: 718, size: [9.25, 7.5], binding: "soft", color: "#1f2a38", accent: "#7fd1ff", motif: "chip" },
+    { shelf: "ml", title: "Computer Networks: A Systems Approach (6th ed.)", spine: "Computer Networks", author: "Larry Peterson & Bruce Davie", status: "sufficient", pages: 800, size: [9.25, 7.5], binding: "soft", color: "#2d5d62", accent: "#bfe6dc", motif: "network" },
+    { shelf: "ml", title: "Computer Security: A Hands-on Approach (3rd ed.)", spine: "Computer Security", author: "Wenliang Du", status: "sufficient", pages: 784, size: [10, 7], binding: "soft", color: "#5a1f1f", accent: "#e9c46a", motif: "lock" }
   ],
 
   /* ------------------------------------------------------------------------

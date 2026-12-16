@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brandon's Nook</title>
-<meta name="claude:search" content="A personal website drawn as a warm, sunlit pixel-art library office. Visitors open a light-blue double door, then pan through a bookshelf whose spines turn to show covers, a cork flyer wall with a résumé and a tip box, a discussion board of sticky-note blog posts, and a research desk of folders, course papers and field notebooks. A cozy pixel-art portfolio and homepage.">
+<meta name="claude:search" content="A personal website drawn as a warm, sunlit pixel-art library office with a 3D look. Visitors pan through a bookshelf whose 3D books turn to show covers stamped with reading status, a cork flyer wall with a résumé and a tip box, a wide whiteboard of sticky-note blog posts, and a long research desk in perspective scattered with folders, course papers and field notebooks. A cozy pixel-art portfolio and homepage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Lora:ital,wght@0,400;0,600;1,400&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/nook.css">
 <link rel="stylesheet" href="assets/room.css">
 <!-- Your content (edit this one) and Supabase settings -->
@@ -15,37 +15,7 @@
 <script src="assets/config.js"></script>
 </head>
 <body>
-
-<!-- ============================ THE FRONT DOOR ============================ -->
-<div class="door-scene" id="door-scene">
-  <div class="porch">
-    <div class="porch-row">
-      <img class="pix plant" data-sprite="plant" data-scale="5" alt="">
-      <div>
-        <div class="transom pxb">EST. 2026 · ST. LOUIS</div>
-        <button class="doors pxb" id="enter" aria-label="Open the door to Brandon's Nook" aria-describedby="hours-text">
-          <span class="inside" aria-hidden="true"></span>
-          <span class="leaf l" aria-hidden="true">
-            <span class="pane"></span><span class="panel p1"></span><span class="panel p2"></span><span class="handle"></span>
-            <span class="sign">Brandon's<br>Nook</span>
-          </span>
-          <span class="leaf r">
-            <span class="pane" aria-hidden="true"></span><span class="panel p1" aria-hidden="true"></span><span class="panel p2" aria-hidden="true"></span><span class="handle" aria-hidden="true"></span>
-            <!-- PLACEHOLDER: change the joke hours here, and the real ones in content.js -->
-            <span class="hours" id="hours-text"><b>HOURS</b><span class="big">12 PM – 2 AM</span><br>daily-ish<br>closed during<br>proofs &amp; naps</span>
-          </span>
-        </button>
-      </div>
-      <img class="pix plant" data-sprite="plant" data-scale="5" alt="">
-    </div>
-    <div class="mat">COME IN</div>
-    <p class="status" id="status"><i></i><span>Open now</span></p>
-    <p class="door-hint">Click the door (or press Enter) to come in</p>
-  </div>
-</div>
-
-<!-- ============================== THE ROOM ============================== -->
-<div class="nook" id="nook" hidden>
+<div class="nook" id="nook">
   <header class="bar">
     <a class="name" href="#shelf">Brandon's Nook</a>
     <nav class="tabs" aria-label="Areas of the nook">
@@ -54,31 +24,30 @@
       <button type="button" data-go="board">Board</button>
       <button type="button" data-go="desk">Research desk</button>
     </nav>
-    <button class="out" type="button" id="leave">⇠ <span>Step outside</span></button>
   </header>
 
   <main class="room" id="room">
     <!-- ---------------- AREA 1: THE SHELF ---------------- -->
-    <section class="area" id="shelf" aria-labelledby="shelf-h">
-      <div class="window deco" style="right:4%;top:30px" aria-hidden="true"></div>
-      <div class="beam" style="right:-14%;top:30px;width:62%;height:120%;transform:scaleX(-1)" aria-hidden="true"></div>
+    <section class="area" id="shelf" aria-labelledby="shelf-h"><div class="stage">
+      <div class="window deco" style="right:3%;top:26px" aria-hidden="true"></div>
+      <div class="beam" style="right:-14%;top:26px;width:62%;height:120%;transform:scaleX(-1)" aria-hidden="true"></div>
       <div class="area-head">
         <h2 class="plaque pxb" id="shelf-h">The Shelf</h2>
-        <p>Real books I own. Hover a spine (or tap it) to pull it out and see the cover. The ribbon shows how far I've got.</p>
+        <p>Real books I own (and a few I want). Hover a book to pull it out and see its cover.</p>
       </div>
       <div class="shelf-wrap">
-      <div class="bookcase pxb" id="books"></div>
-      <div class="shelf-info">
-        <div class="reading pxb" id="reading" aria-live="polite"></div>
-        <ul class="legend pxb" id="legend" aria-label="Ribbon colours"></ul>
-      </div>
+        <div class="bookcase" id="books"></div>
+        <div class="shelf-info">
+          <div class="reading pxb" id="reading" aria-live="polite"></div>
+        </div>
       </div>
       <p class="sr-only">Covers are original pixel designs, not the publishers' artwork.</p>
-    </section>
+      <div class="floor" aria-hidden="true"></div>
+    </div></section>
 
     <!-- ---------------- AREA 2: THE FLYER WALL ---------------- -->
-    <section class="area" id="flyers" aria-labelledby="flyers-h">
-      <img class="pix deco deco-hide" data-sprite="clock" data-scale="4" alt="" style="right:5%;top:30px">
+    <section class="area" id="flyers" aria-labelledby="flyers-h"><div class="stage">
+      <img class="pix deco" data-sprite="clock" data-scale="4" alt="" style="right:5%;top:24px">
       <div class="area-head">
         <h2 class="plaque pxb" id="flyers-h">Flyer Wall</h2>
         <p>Announcements, things I'd love you to check out, and my résumé. Click a flyer to read it.</p>
@@ -92,46 +61,43 @@
           <span class="lbl">Support the nook</span>
         </button>
       </div>
-    </section>
+      <div class="floor" aria-hidden="true"></div>
+    </div></section>
 
     <!-- ---------------- AREA 3: THE DISCUSSION BOARD ---------------- -->
-    <section class="area" id="board" aria-labelledby="board-h">
-      <div class="window deco" style="right:4%;top:40px" aria-hidden="true"></div>
-      <div class="beam" style="right:-10%;top:40px;width:60%;height:120%;transform:scaleX(-1)" aria-hidden="true"></div>
+    <section class="area" id="board" aria-labelledby="board-h"><div class="stage">
       <div class="area-head">
         <h2 class="plaque pxb" id="board-h">Discussion Board</h2>
-        <p>Each sticky note is a blog post. Pull one off to read it, react, and leave a comment.</p>
+        <p>Every sticky note is a blog post. Pull one off to read it, react, and leave a comment.</p>
       </div>
-      <div class="board">
-        <p class="board-title">POSTS <small id="post-count"></small></p>
-        <div class="notes" id="notes"><p class="meta" style="color:#e9f3e4">Unpinning notes…</p></div>
-        <p class="demo" id="board-demo" hidden>These are sample notes. They'll be replaced by real posts once the blog is connected.</p>
-        <div class="tray" aria-hidden="true"></div>
+      <div class="wb-wrap">
+        <div class="wb" id="wb">
+          <div class="doodle h" aria-hidden="true">DISCUSSION<small id="post-count"></small></div>
+        </div>
+        <div class="wb-tray" aria-hidden="true"><i style="left:12%;background:#2f5fb3"></i><i style="left:20%;background:#c0392b"></i><i style="left:28%;background:#2e8b57"></i><i style="right:14%;width:90px;height:14px;top:0;background:#555"></i></div>
       </div>
-    </section>
+      <p class="board-demo" id="board-demo" hidden>These are sample notes. They'll be replaced by real posts once the blog is connected.</p>
+      <div class="floor" aria-hidden="true"></div>
+    </div></section>
 
     <!-- ---------------- AREA 4: THE RESEARCH DESK ---------------- -->
-    <section class="area" id="desk" aria-labelledby="desk-h">
-      <div class="beam b2" style="left:30%;top:0;width:55%;height:120%" aria-hidden="true"></div>
+    <section class="area wide" id="desk" aria-labelledby="desk-h"><div class="stage" id="desk-stage">
+      <div class="beam b2" style="left:20%;top:0;width:55%;height:120%" aria-hidden="true"></div>
       <div class="area-head">
         <h2 class="plaque pxb" id="desk-h">Research Desk</h2>
-        <p>Folders hold research I'm doing now. Papers are courses I've taken. Field notebooks are proof of projects: entries, demos, photos and links.</p>
+        <p>Folders hold research I'm doing now. Papers are courses I've taken. Field notebooks are proof of projects. The desk grows as projects pile up.</p>
       </div>
-      <div class="desk" id="desk-top">
-        <img class="pix desk-deco" data-sprite="lamp" data-scale="5" alt="" style="right:2%;top:-34px">
-        <img class="pix desk-deco" data-sprite="mug" data-scale="4" alt="" style="right:14%;bottom:18px">
-        <img class="pix desk-deco" data-sprite="cat" data-scale="4" alt="" style="right:4%;bottom:14px">
-        <div class="desk-group"><p class="card-label">Folders · ongoing research</p><div class="desk-items" id="folder-list"></div></div>
-        <div class="desk-group"><p class="card-label">Papers · courses</p><div class="desk-items" id="course-list"></div></div>
-        <div class="desk-group"><p class="card-label">Field notebooks · projects</p><div class="desk-items" id="notebook-list"></div></div>
+      <div class="desk-scene">
+        <div class="tabletop" id="tabletop"><div class="edge" aria-hidden="true"></div></div>
+        <div class="legs" aria-hidden="true"><i></i><i></i></div>
       </div>
-      <img class="pix deco" data-sprite="ant" data-scale="3" alt="" style="left:12%;bottom:40px">
-    </section>
+      <div class="floor" aria-hidden="true"></div>
+    </div></section>
   </main>
 
   <button class="pan prev" type="button" id="prev" aria-label="Look left">◀</button>
   <button class="pan next" type="button" id="next" aria-label="Look right">▶</button>
-  <div class="walk-hint" id="walk-hint" aria-hidden="true">← → arrows or swipe to look around</div>
+  <div class="walk-hint" id="walk-hint" aria-hidden="true">Scroll, ← → or swipe to look around the room</div>
 </div>
 
 <!-- One reusable sheet of paper for résumé, flyers, folders, notebooks… -->

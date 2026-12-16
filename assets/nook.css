@@ -1,10 +1,10 @@
 /* ==========================================================================
    BRANDON'S NOOK: shared styles
    VOICE  : homey and expressive, a warm corner of the internet.
-   IDEA   : a sunlit library office drawn in pixel art; you walk in through a door.
+   IDEA   : a sunlit library office: 2D pixel art with real 3D depth underneath.
    PICTURE: the room itself: shelf, flyer wall, discussion board, research desk.
-   COLOUR : warm plaster + honey wood, light-blue door, brass, sunbeams.
-   TYPE   : Pixelify Sans (pixel UI), VT323 (labels), Lora (long reading).
+   COLOUR : warm plaster + honey wood, brass, sunbeams.
+   TYPE   : DotGothic16 (pixel text), Silkscreen (signs), VT323 (labels), Lora (long reading).
    ========================================================================== */
 :root {
   --px: 4px;                                   /* one "art pixel" on screen */
@@ -15,12 +15,12 @@
   --text: #2b1d14; --text-soft: #5a4332;       /* text on the wall */
   --ink: #2b1d14; --ink-soft: #5a4332;         /* text on paper (always dark) */
   --paper: #fff8ea; --paper-2: #f6ead0;
-  --door: #a7d8ee; --door-d: #6fb2d3; --door-l: #d3eef9;
   --brass: #d9a441; --brass-d: #9c6f1f;
   --cork: #c89863; --cork-d: #a8794a;
   --red: #b8503a; --green: #4f7f45; --blue: #4f7fa6; --teal: #3f8a87;
   --focus: #1f6fb2;
-  --pix: "Pixelify Sans", "Courier New", monospace;
+  --pix: "DotGothic16", "Courier New", monospace;     /* pixel text: clean, readable letters */
+  --sign: "Silkscreen", "DotGothic16", monospace;     /* chunky pixel caps for signs and stamps */
   --vt: "VT323", "Courier New", monospace;
   --read: "Lora", Georgia, serif;
   color-scheme: light;
@@ -37,7 +37,7 @@
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--wall); color: var(--text); font: 17px/1.5 var(--pix); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { font-synthesis-weight: none; background: var(--wall); color: var(--text); font: 17px/1.5 var(--pix); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img.pix, .pix { image-rendering: pixelated; image-rendering: crisp-edges; }
 button { font: inherit; color: inherit; }
 a { color: inherit; }

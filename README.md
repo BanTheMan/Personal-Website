@@ -1,8 +1,8 @@
 # Brandon's Nook
 
-A homey corner of the internet: a sunlit pixel-art library office you walk into through a light-blue door.
+A homey corner of the internet: a sunlit pixel-art library office, drawn as 2D pixel art on top of real 3D (CSS perspective), made for wide screens.
 
-- **index.html**: the door, then one wide room you pan through: the shelf, the flyer wall (with the tip box), the discussion board and the research desk.
+- **index.html**: one wide room you pan through with the scroll wheel, arrow keys or swipes: the shelf, the flyer wall (with the tip box), the discussion board and the research desk. The desk gets longer as you add folders, courses and notebooks.
 - **blog.html**: posts, reactions and comments (`blog.html?p=post-name` opens one post).
 - **write.html**: your private writing desk: sign in, write Markdown, publish, moderate comments.
 
@@ -16,7 +16,13 @@ Almost everything lives in **`assets/content.js`**: books, flyers, résumé, res
 - Flyer details (club meeting time, what you're seeking), course terms, notebook dates.
 - `readingList`: real papers that fit your projects, flagged `example: true` because I don't know which ones you've read. Remove the flag once an entry is accurate.
 
-**Books.** Each book has a `status` (`wishlist`, `started`, `complete`, `sufficient`, `owned`, `reference`), colours, a `motif` for the cover picture, a spine `thick`ness and a `tall`ness. The covers are original pixel designs built from those colours. They aren't copies of the publishers' artwork, so the title and author lettering is what makes each one recognisable. To make a book look more like your copy, change its `color` and `accent` to match its cloth.
+**Books.** Each book has a `status` (`wishlist`, `started`, `complete`, `sufficient`, `owned`, `reference`), a `shelf` (`math` or `ml`), `pages`, a `size` in inches and a `binding`. Those set its real proportions: thickness comes from page count, and hardcovers get rounded spines. Status shows three ways:
+
+- printed as a stamp on the front cover
+- as a four-cell reading bar on the spine
+- as a ribbon bookmark for `started`, coloured sticky tabs for `reference`, and a faded ghost copy for `wishlist`
+
+The covers are original pixel designs built from `color`, `accent` and a `motif`. They aren't copies of the publishers' artwork. To make a book look more like your copy, set `color` and `accent` to match its cloth. The page counts and sizes I filled in are approximate.
 
 **Papers behind a project.** Add a paper once to `readingList` with an `id`, then list that id in a folder's or notebook's `reads: [...]`. It shows up under "Papers behind this" on every project that cites it, and in the paper pile on the desk.
 
@@ -48,6 +54,6 @@ In the repo, go to **Settings → Pages** and choose **Deploy from a branch**, w
 
 ## Accessibility
 
-- Everything works by keyboard. Arrow keys pan the room, and Enter opens the door.
+- Everything works by keyboard. The ← → keys pan the room.
 - Books, flyers and desk items are buttons with descriptive labels.
-- With "reduce motion" turned on, every animation is off: the door, the book turns, dust motes and panning.
+- With "reduce motion" turned on, every animation is off: the book turns, dust motes and smooth panning.

@@ -137,12 +137,13 @@ window.Pixel = (function () {
     }
   };
 
-  // Draw a book cover. Width 36 px; height follows the spine height (3 screen px per art px).
+  // Draw a book cover at 1/3 of its on-screen size (each art pixel shows as 3x3).
+  // book.d and book.h are the cover's width and height in screen pixels.
   const coverCache = new Map();
   function cover(book) {
-    const key = book.title + book.color + book.accent + book.motif + book.tall;
+    const key = [book.title, book.color, book.accent, book.motif, book.d, book.h].join("|");
     if (coverCache.has(key)) return coverCache.get(key);
-    const W = 36, H = Math.round((book.tall || 180) / 3);
+    const W = Math.round((book.d || 108) / 3), H = Math.round((book.h || 180) / 3);
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const ctx = c.getContext("2d"), g = kit(ctx), r = rng(hash(book.title));
     const B = book.color, A = book.accent, L = shade(book.accent, book.ink === "dark" ? -25 : 35);
@@ -152,7 +153,7 @@ window.Pixel = (function () {
     g.box(2, 2, W - 4, H - 4, A);                      // gilt frame
     g.rect(4, H - 7, W - 8, 1, A);                     // footer rule
     const motif = MOTIFS[book.motif] || MOTIFS.net;
-    motif(g, 18, Math.round(H * 0.64), A, L, B);
+    motif(g, Math.round(W / 2), Math.round(H * 0.7), A, L, B);
     const url = c.toDataURL();
     coverCache.set(key, url);
     return url;
@@ -198,5 +199,33 @@ window.Pixel = (function () {
       img.src = s.src; img.width = s.w * k; img.height = s.h * k;
     });
   }
-  return { shade, cover, sprite, paintSprites };
+  // A tileable strip of pixel wood planks, for tabletops and shelves.
+  function wood(base, seed) {
+    const W = 64, H = 32, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d"), g = kit(ctx), r = rng(seed || 5);
+    g.rect(0, 0, W, H, base);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = Math.sin(x * 0.18 + Math.sin(y * 0.7) * 2 + (y > 15 ? 3 : 0));
+      if (v > 0.82) g.px(x, y, shade(base, 10)); else if (r() < 0.05) g.px(x, y, shade(base, -10));
+    }
+    g.rect(0, 15, W, 1, shade(base, -30)); g.rect(0, 31, W, 1, shade(base, -30));   // plank seams
+    g.rect(23, 0, 1, 15, shade(base, -24)); g.rect(49, 16, 1, 15, shade(base, -24));
+    g.circ(40, 7, 1, shade(base, -22)); g.circ(12, 24, 1, shade(base, -22));            // knots
+    return c.toDataURL();
+  }
+  // A little ant farm (formicarium) for the shelf: wood frame, sand, tunnels, ants.
+  function antFarm() {
+    const W = 34, H = 26, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d"), g = kit(ctx), r = rng(11);
+    g.rect(0, 0, W, H, "#6e4426"); g.rect(2, 4, W - 4, H - 6, "#e6c98d"); g.rect(2, 2, W - 4, 2, "#cfe8f2");
+    for (let k = 0; k < 90; k++) g.px(2 + r() * (W - 4), 6 + r() * (H - 8), "#d4b277");
+    const T = "#5a3a1e";
+    [[6, 6, 6, 13], [6, 13, 15, 15], [15, 15, 15, 21], [15, 21, 26, 21], [26, 21, 27, 11], [27, 11, 20, 9], [11, 6, 11, 9], [20, 9, 20, 6]]
+      .forEach(([a, b, c2, d]) => { g.line(a, b, c2, d, T); g.line(a + 1, b, c2 + 1, d, T); });
+    g.rect(13, 14, 5, 3, T); g.rect(24, 19, 4, 3, T);                   // chambers
+    [[7, 9], [16, 18], [25, 15], [21, 9]].forEach(([x, y]) => { g.px(x, y, "#d24b2b"); g.px(x + 1, y, "#d24b2b"); });
+    g.rect(0, H - 2, W, 2, "#4a2c18");
+    return c.toDataURL();
+  }
+  return { shade, cover, sprite, paintSprites, wood, antFarm, rng };
 })();
