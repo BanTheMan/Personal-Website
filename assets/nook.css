@@ -87,3 +87,15 @@ dialog.sheet::backdrop { background: rgba(30, 18, 10, .55); }
 .cite b { font-family: var(--read); }
 .cite .meta { display: block; margin-top: 2px; }
 .cite small { display: block; font-size: 14.5px; color: var(--ink-soft); }
+
+/* notebook sheet: entries */
+.entry { padding: 12px 0 14px; border-top: 2px dashed rgba(43, 29, 20, .2); }
+.entry:first-of-type { border-top: 0; padding-top: 0; }
+.media { display: grid; gap: 10px; margin: 8px 0; }
+.media img, .media video, .media iframe { width: 100%; max-height: 420px; object-fit: contain; background: #000; border: 0; }
+.media iframe { aspect-ratio: 16 / 9; height: auto; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { font: 18px var(--vt); padding: 4px 10px; background: var(--paper-2); color: var(--ink); text-decoration: none; border: 2px solid var(--ink); }
+.resume-sec { margin-bottom: 18px; }
+.resume-sec .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.resume-sec .row b { font-family: var(--read); }

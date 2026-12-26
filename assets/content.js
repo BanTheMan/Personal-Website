@@ -17,6 +17,38 @@ window.NOOK = {
   // PLACEHOLDER: paste your Ko-fi page, e.g. "https://ko-fi.com/yourname"
   kofi: "https://ko-fi.com/",
 
+  // Your channel's address, e.g. "https://www.youtube.com/@yourname". While it's
+  // empty, the site simply doesn't show a channel link.
+  youtube: "",
+
+  /* ------------------------------------------------------------------------
+     THE HOMEPAGE
+     ------------------------------------------------------------------------ */
+  hello: {
+    title: "Come see what I'm working on",
+    intro: "I'm Brandon. I study computer science and math at Mizzou, and I film and write up the experiments as they happen, including the parts that don't work."
+  },
+
+  /* THE TV: one channel per video, newest first. The first one is on screen
+     when the page opens, and the first six get a channel button.
+     youtube:  the video's id, the part after "watch?v=". While it's empty the
+               TV says "Not filmed yet" and points to the notebook instead.
+     channel:  a short name for the button
+     art:      optional picture for the screen (128x80 pixel art looks best).
+               Leave it out and the video's own YouTube thumbnail is used.
+     post:     optional slug of the blog post that goes with it
+     notebook / folder: optional title of the notebook or research folder
+               behind it, exactly as written further down in this file
+     PLACEHOLDER: these three are suggestions based on your projects. */
+  videos: [
+    { channel: "Cluster", title: "Building a cluster out of e-waste", youtube: "", art: "assets/tv/cluster.png", alt: "Four old desktop towers wired to one network switch",
+      text: "Four salvaged desktops, one cheap switch, and a mix of CUDA and ROCm. Scheduling is the easy part. Networking is the hard part.", post: "e-waste-cluster", notebook: "Garage cluster" },
+    { channel: "Game AI", title: "Teaching a game opponent to keep learning", youtube: "", art: "assets/tv/rl.png", alt: "Two robots facing off on a platform at sunset",
+      text: "My capstone: can it learn from new players without forgetting how to beat the old ones?", folder: "Continual learning for SAC opponents" },
+    { channel: "EEG", title: "Turning brain waves into pictures", youtube: "", art: "assets/tv/eeg.png", alt: "Brain wave traces turning into a picture of a tree",
+      text: "A vision transformer reads EEG recordings and steers Stable Diffusion toward what someone was looking at.", notebook: "EEG → images" }
+  ],
+
   /* ------------------------------------------------------------------------
      THE SHELF
      status:  wishlist | started | complete | sufficient | owned | reference

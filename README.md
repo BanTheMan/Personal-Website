@@ -1,8 +1,9 @@
 # Brandon's Nook
 
-A homey corner of the internet: a sunlit pixel-art library office, drawn as 2D pixel art on top of real 3D (CSS perspective), made for wide screens.
+A homey corner of the internet for sharing what I'm building, studying and testing, through videos and blog posts. Drawn as a sunlit pixel-art library office.
 
-- **index.html**: one wide room you pan through with the scroll wheel, arrow keys or swipes: the shelf, the flyer wall (with the tip box), the discussion board and the research desk. The desk gets longer as you add folders, courses and notebooks.
+- **index.html**: the homepage. A TV with a channel for each video, the newest blog posts on a board, research folders and project notebooks on a desk, and the books I'm studying.
+- **room.html**: the same nook as one wide 3D room you pan through with the scroll wheel, arrow keys or swipes: the full bookshelf, the flyer wall (with the tip box), the discussion board and the research desk.
 - **blog.html**: posts, reactions and comments (`blog.html?p=post-name` opens one post).
 - **write.html**: your private writing desk: sign in, write Markdown, publish, moderate comments.
 
@@ -12,9 +13,14 @@ It's plain HTML, CSS and JavaScript with no build step, so it runs on GitHub Pag
 
 Almost everything lives in **`assets/content.js`**: books, flyers, résumé, research folders, courses, field notebooks, the reading list and the sample posts. Search it for `PLACEHOLDER` to find what I invented or couldn't fill in:
 
-- `email` and `kofi`: your email address and Ko-fi page.
+- `email`, `kofi` and `youtube`: your email address, Ko-fi page and YouTube channel.
+- `videos`: three suggested videos, not filmed yet.
 - Flyer details (club meeting time, what you're seeking), course terms, notebook dates.
 - `readingList`: real papers that fit your projects, flagged `example: true` because I don't know which ones you've read. Remove the flag once an entry is accurate.
+
+**Videos (the TV).** Each entry in `videos` is a channel, newest first. Paste the video's id (the part after `watch?v=`) into `youtube` and the TV gets a play button; until then it says "Not filmed yet". `post`, `notebook` and `folder` link the video to its blog post and its notes. `art` is an optional picture for the screen; without it the YouTube thumbnail is used. Nothing loads from the YouTube player until a visitor presses play. Set `youtube` near the top of the file to your channel's address to show a channel link in the footer.
+
+**Homepage greeting.** Edit `hello`.
 
 **Books.** Each book has a `status` (`wishlist`, `started`, `complete`, `sufficient`, `owned`, `reference`), a `shelf` (`math` or `ml`), `pages`, a `size` in inches and a `binding`. Those set its real proportions: thickness comes from page count, and hardcovers get rounded spines. Status shows three ways:
 
@@ -54,6 +60,6 @@ In the repo, go to **Settings → Pages** and choose **Deploy from a branch**, w
 
 ## Accessibility
 
-- Everything works by keyboard. The ← → keys pan the room.
+- Everything works by keyboard. In the room, the ← → keys pan.
 - Books, flyers and desk items are buttons with descriptive labels.
 - With "reduce motion" turned on, every animation is off: the book turns, dust motes and smooth panning.

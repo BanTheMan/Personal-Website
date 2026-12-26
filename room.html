@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The room · Brandon's Nook</title>
+<meta name="claude:search" content="A personal website drawn as a warm, sunlit pixel-art library office with a 3D look. Visitors pan through a bookshelf whose 3D books turn to show covers stamped with reading status, a cork flyer wall with a résumé and a tip box, a wide whiteboard of sticky-note blog posts, and a long research desk in perspective scattered with folders, course papers and field notebooks. A cozy pixel-art portfolio and homepage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Lora:ital,wght@0,400;0,600;1,400&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/nook.css">
+<link rel="stylesheet" href="assets/room.css">
+<!-- Your content (edit this one) and Supabase settings -->
+<script src="assets/content.js"></script>
+<script src="assets/config.js"></script>
+</head>
+<body>
+<div class="nook" id="nook">
+  <header class="bar">
+    <a class="home" href="index.html">◀ Home</a>
+    <a class="name" href="index.html">Brandon's Nook</a>
+    <nav class="tabs" aria-label="Areas of the nook">
+      <button type="button" data-go="shelf">Shelf</button>
+      <button type="button" data-go="flyers">Flyer wall</button>
+      <button type="button" data-go="board">Board</button>
+      <button type="button" data-go="desk">Research desk</button>
+    </nav>
+  </header>
+
+  <main class="room" id="room">
+    <!-- ---------------- AREA 1: THE SHELF ---------------- -->
+    <section class="area" id="shelf" aria-labelledby="shelf-h"><div class="stage">
+      <div class="window deco" style="right:3%;top:26px" aria-hidden="true"></div>
+      <div class="beam" style="right:-14%;top:26px;width:62%;height:120%;transform:scaleX(-1)" aria-hidden="true"></div>
+      <div class="area-head">
+        <h2 class="plaque pxb" id="shelf-h">The Shelf</h2>
+        <p>Real books I own (and a few I want). Hover a book to pull it out and see its cover.</p>
+      </div>
+      <div class="shelf-wrap">
+        <div class="bookcase" id="books"></div>
+        <div class="shelf-info">
+          <div class="reading pxb" id="reading" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="sr-only">Covers are original pixel designs, not the publishers' artwork.</p>
+      <div class="floor" aria-hidden="true"></div>
+    </div></section>
+
+    <!-- ---------------- AREA 2: THE FLYER WALL ---------------- -->
+    <section class="area" id="flyers" aria-labelledby="flyers-h"><div class="stage">
+      <img class="pix deco" data-sprite="clock" data-scale="4" alt="" style="right:5%;top:24px">
+      <div class="area-head">
+        <h2 class="plaque pxb" id="flyers-h">Flyer Wall</h2>
+        <p>Announcements, things I'd love you to check out, and my résumé. Click a flyer to read it.</p>
+      </div>
+      <div class="wall-row">
+        <div class="cork"><div class="flyers" id="flyer-list"></div></div>
+        <button class="dropbox" type="button" id="dropbox">
+          <span class="coin" aria-hidden="true"></span>
+          <span class="lid" aria-hidden="true"></span>
+          <span class="bx"><span class="plate">DROP-OFF<small>tips &amp; thanks</small></span></span>
+          <span class="lbl">Support the nook</span>
+        </button>
+      </div>
+      <div class="floor" aria-hidden="true"></div>
+    </div></section>
+
+    <!-- ---------------- AREA 3: THE DISCUSSION BOARD ---------------- -->
+    <section class="area" id="board" aria-labelledby="board-h"><div class="stage">
+      <div class="area-head">
+        <h2 class="plaque pxb" id="board-h">Discussion Board</h2>
+        <p>Every sticky note is a blog post. Pull one off to read it, react, and leave a comment.</p>
+      </div>
+      <div class="wb-wrap">
+        <div class="wb" id="wb">
+          <div class="doodle h" aria-hidden="true">DISCUSSION<small id="post-count"></small></div>
+        </div>
+        <div class="wb-tray" aria-hidden="true"><i style="left:12%;background:#2f5fb3"></i><i style="left:20%;background:#c0392b"></i><i style="left:28%;background:#2e8b57"></i><i style="right:14%;width:90px;height:14px;top:0;background:#555"></i></div>
+      </div>
+      <p class="board-demo" id="board-demo" hidden>These are sample notes. They'll be replaced by real posts once the blog is connected.</p>
+      <div class="floor" aria-hidden="true"></div>
+    </div></section>
+
+    <!-- ---------------- AREA 4: THE RESEARCH DESK ---------------- -->
+    <section class="area wide" id="desk" aria-labelledby="desk-h"><div class="stage" id="desk-stage">
+      <div class="beam b2" style="left:20%;top:0;width:55%;height:120%" aria-hidden="true"></div>
+      <div class="area-head">
+        <h2 class="plaque pxb" id="desk-h">Research Desk</h2>
+        <p>Folders hold research I'm doing now. Papers are courses I've taken. Field notebooks are proof of projects. The desk grows as projects pile up.</p>
+      </div>
+      <div class="desk-scene">
+        <div class="tabletop" id="tabletop"><div class="edge" aria-hidden="true"></div></div>
+        <div class="legs" aria-hidden="true"><i></i><i></i></div>
+      </div>
+      <div class="floor" aria-hidden="true"></div>
+    </div></section>
+  </main>
+
+  <button class="pan prev" type="button" id="prev" aria-label="Look left">◀</button>
+  <button class="pan next" type="button" id="next" aria-label="Look right">▶</button>
+  <div class="walk-hint" id="walk-hint" aria-hidden="true">Scroll, ← → or swipe to look around the room</div>
+</div>
+
+<!-- One reusable sheet of paper for résumé, flyers, folders, notebooks… -->
+<dialog class="sheet pxb" id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head"><h2 id="sheet-title"></h2><button class="sheet-close" type="button" id="sheet-close" aria-label="Close">✕</button></div>
+  <div class="sheet-body" id="sheet-body"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Libraries for the blog (Supabase client, Markdown, sanitiser). If they
+     can't load (offline, or opened from disk), the board shows sample posts. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@18.3.0/lib/marked.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script src="assets/pixel.js"></script>
+<script src="assets/blogcore.js"></script>
+<script src="assets/sheets.js"></script>
+<script src="assets/nook.js"></script>
+</body>
+</html>

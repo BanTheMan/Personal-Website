@@ -31,9 +31,10 @@ window.Blog = (function () {
   }
   const demoPost = p => ({ id: p.slug, slug: p.slug, title: p.title, note_color: p.color || "yellow", body_md: p.body, created_at: p.date, comment_count: (store.get("nook-demo-c-" + p.slug, [])).length });
 
-  async function listPosts() {
+  // { bodies: true } also fetches each post's text, for previews.
+  async function listPosts({ bodies = false } = {}) {
     if (!live) return (window.NOOK.demoPosts || []).map(demoPost);
-    const { data, error } = await db.from("posts").select("id,slug,title,note_color,created_at,comments(count)").eq("published", true).order("created_at", { ascending: false });
+    const { data, error } = await db.from("posts").select("id,slug,title,note_color,created_at,comments(count)" + (bodies ? ",body_md" : "")).eq("published", true).order("created_at", { ascending: false });
     if (error) throw error;
     return data.map(p => ({ ...p, comment_count: p.comments && p.comments[0] ? p.comments[0].count : 0 }));
   }
