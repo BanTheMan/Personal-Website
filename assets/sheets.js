@@ -21,10 +21,9 @@ window.Sheets = (function () {
   const citeBlock = ids => { const list = (ids || []).map(id => papers[id]).filter(Boolean); return list.length ? `<h3>Papers behind this</h3><ul class="cites">${list.map(cite).join("")}</ul>` : ""; };
   const linkRow = links => links && links.length ? `<p class="links">${links.map(l => link(l.href, l.label + " ↗")).join("")}</p>` : "";
 
-  const player = (id, title, autoplay) => `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}${autoplay ? "?autoplay=1" : ""}" title="${esc(title || "Video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>`;
   const media = m => m.type === "image" ? `<img src="${esc(m.src)}" alt="${esc(m.alt || "")}" loading="lazy">`
     : m.type === "video" ? `<video src="${esc(m.src)}" controls preload="metadata" playsinline></video>`
-    : m.type === "youtube" ? player(m.id, m.title) : "";
+    : m.type === "youtube" ? Blog.player(m.id, m.title) : "";
 
   function resume() {
     const R = N.resume;
@@ -64,5 +63,5 @@ window.Sheets = (function () {
      <p>It's completely optional. A comment on one of the board's posts makes my day too.</p>
      <p><a class="btn pxb" href="${esc(N.kofi)}" target="_blank" rel="noopener">Leave a tip on Ko-fi ↗</a></p>`);
 
-  return { open, player, resume, folder, course, notebook, pile, tip };
+  return { open, resume, folder, course, notebook, pile, tip };
 })();

@@ -19,8 +19,8 @@
 <header class="bar">
   <a class="name" href="#videos">Brandon's Nook</a>
   <nav aria-label="Main">
+    <a href="blog.html">Blog</a>
     <a href="#videos">Videos</a>
-    <a href="#board">Posts</a>
     <a href="#desk">Research desk</a>
     <a href="#shelf">Shelf</a>
     <a href="room.html">Walk the room</a>
@@ -41,6 +41,7 @@
       <div class="intro">
         <h1 id="hello"></h1>
         <p class="lead" id="intro"></p>
+        <a class="newest" id="newest" hidden></a>
         <div class="card" id="now" aria-live="polite"></div>
       </div>
     </div>
@@ -50,7 +51,11 @@
   <!-- ---------------- THE BOARD (blog posts) ---------------- -->
   <section class="wall" id="board" aria-labelledby="board-h">
     <div class="wrap"><div class="green">
-      <div class="head"><h2 id="board-h">Fresh on the board</h2><a href="blog.html">All posts</a></div>
+      <div class="head"><h2 id="board-h">Fresh from the blog</h2><a href="blog.html" id="all-posts">All posts</a></div>
+      <div class="find">
+        <form action="blog.html" role="search"><input type="search" name="q" aria-label="Search posts" placeholder="Search posts"><button type="submit">Search</button></form>
+        <nav class="topics" id="topics" aria-label="Topics"></nav>
+      </div>
       <div class="notes" id="notes"></div>
       <p class="demo" id="board-demo" hidden>These are sample notes. They'll be replaced by real posts once the blog is connected.</p>
     </div></div>
@@ -78,7 +83,7 @@
 <footer>
   <div class="wrap">
     <nav aria-label="Elsewhere" id="elsewhere"></nav>
-    <a href="room.html#flyers">Flyers and announcements</a>
+    <nav aria-label="More"><a href="room.html#flyers">Flyers and announcements</a><a href="write.html">Writing desk</a></nav>
   </div>
 </footer>
 

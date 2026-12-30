@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Writing desk · Brandon's Nook</title>
-<meta name="claude:search" content="The private writing desk of a pixel-art personal website: sign in, write blog posts in Markdown with a live preview, pick a sticky-note colour, publish, and moderate visitor comments.">
+<meta name="claude:search" content="The private writing desk of a pixel-art personal website: write blog posts with a formatting toolbar and live preview, publish in one click, copy a post for reposting on other sites, link those copies back, and moderate comments.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Lora:ital,wght@0,400;0,600;1,400&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
@@ -14,50 +14,79 @@
 <script src="assets/config.js"></script>
 <style>
 body { min-height: 100%; background: repeating-linear-gradient(90deg, var(--wall) 0 30px, var(--wall-2) 30px 34px); }
-.bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 8px max(3vw, 12px); background: var(--wain-d); color: #fff1d8; box-shadow: 0 var(--px) 0 var(--ink); }
-.bar a, .bar button { color: #fff1d8; background: none; border: 0; text-decoration: none; font: 20px var(--vt); min-height: 44px; cursor: pointer; }
-.bar h1 { margin: 0 auto 0 0; font: 700 22px var(--pix); }
-main { max-width: 1240px; margin: 0 auto; padding: 28px 14px 80px; }
+.bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; padding: 8px max(3vw, 14px); background: var(--wain-d); color: #fff1d8; box-shadow: 0 var(--px) 0 var(--ink); }
+.bar a, .bar button { color: #fff1d8; background: none; border: 0; padding: 0; font: 20px var(--vt); line-height: 44px; min-height: 44px; cursor: pointer; }
+.bar h1 { margin: 0 auto 0 0; font: 700 22px var(--sign); }
+main { max-width: 1320px; margin: 0 auto; padding: 28px 14px 60px; }
 .paper { background: var(--paper); color: var(--ink); padding: clamp(16px, 3vw, 28px); }
 .narrow { max-width: 520px; margin: 0 auto; }
-h2 { font: 700 26px var(--pix); margin: 0 0 12px; }
-label, .lbl { display: block; font: 20px var(--vt); margin: 12px 0 4px; }
-input[type=text], input[type=email], input[type=password], textarea { width: 100%; font: 16px var(--read); padding: 10px 12px; border: 3px solid var(--ink); background: #fff; color: var(--ink); }
-textarea { font: 15px/1.6 ui-monospace, Menlo, Consolas, monospace; min-height: 420px; resize: vertical; }
+.practice { margin-bottom: 24px; background: #ffe98a; font: 16px/1.6 var(--read); }
+.practice p { margin: 6px 0 0; }
+.practice summary { font: 19px/1.4 var(--pix); cursor: pointer; }
+.practice li { margin: 4px 0; }
+h2 { font: 700 24px/1.2 var(--pix); margin: 0 0 12px; }
+label, .lbl { display: block; font: 20px var(--vt); margin: 14px 0 4px; }
+input[type=text], input[type=email], input[type=password], input[type=url], textarea { width: 100%; font: 16px var(--read); padding: 10px 12px; border: 3px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); }
+#title { font: 24px var(--pix); }
+textarea { font: 16px/1.65 var(--read); min-height: 460px; resize: vertical; display: block; }
+textarea.drop { outline: 4px dashed var(--teal); outline-offset: -10px; }
 .msg { font: 20px var(--vt); min-height: 1.2em; margin: 10px 0 0; }
-.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
-.posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.posts button { width: 100%; text-align: left; min-height: 44px; padding: 8px 10px; border: 3px solid var(--ink); background: var(--nc, #fff); cursor: pointer; font: 600 15px/1.25 var(--pix); }
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+.layout > section { display: grid; gap: 28px; }
+.posts { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
+.posts button { width: 100%; text-align: left; min-height: 44px; padding: 8px 10px; border: 3px solid var(--ink); background: var(--nc, #fff); color: var(--ink); cursor: pointer; font: 600 15px/1.25 var(--pix); }
 .posts button[aria-current="true"] { outline: 3px dashed var(--focus); outline-offset: 2px; }
-.posts small { display: block; font: 17px var(--vt); font-weight: 400; }
-.panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-.preview { border: 3px dashed rgba(43, 29, 20, .3); padding: 14px 18px; background: #fff; font: 17px/1.7 var(--read); min-height: 420px; max-height: 70vh; overflow: auto; }
-.preview h1, .preview h2, .preview h3 { font-family: var(--pix); }
+.posts small { display: block; font: 17px var(--vt); }
+.panes { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; margin-top: 14px; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--ink); }
+.tools button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: var(--paper-2); color: var(--ink); font: 17px var(--pix); cursor: pointer; }
+.tools button:hover { background: var(--brass); }
+.panes .lbl { margin: 0; height: 52px; line-height: 52px; }
+.preview { border: 3px dashed rgba(43, 29, 20, .3); padding: 14px 18px; background: #fff; font: 17px/1.7 var(--read); height: 460px; overflow: auto; overflow-wrap: anywhere; }
+.preview h1, .preview h2, .preview h3 { font-family: var(--pix); line-height: 1.2; }
 .preview img { max-width: 100%; }
-.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.preview pre { overflow-x: auto; background: #2b1d14; color: #fff3dc; padding: 12px; }
+.preview .yt { padding: 34px 12px; background: #17110d; color: #fff8ea; text-align: center; font-family: var(--pix); }
+.row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+.save { position: sticky; bottom: 0; z-index: 2; margin-top: 18px; padding: 14px 4px; background: var(--paper); }
+.save .msg { margin: 0; flex: 1 1 200px; }
+.sugg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+.sugg button, .plainbtn { min-height: 36px; padding: 0; border: 0; background: none; color: var(--ink); font: 19px var(--vt); text-decoration: underline; cursor: pointer; }
+details.opts { margin-top: 14px; }
+details.opts summary { font: 20px var(--vt); min-height: 32px; cursor: pointer; }
 .swatches { display: flex; gap: 8px; }
 .swatches label { margin: 0; }
 .swatches input { position: absolute; opacity: 0; }
 .swatches span { display: block; width: 40px; height: 40px; background: var(--c); border: 3px solid var(--ink); cursor: pointer; }
 .swatches input:checked + span { outline: 3px solid var(--ink); outline-offset: 3px; }
 .swatches input:focus-visible + span { outline: 3px dashed var(--focus); outline-offset: 3px; }
-.check { display: flex; align-items: center; gap: 8px; font: 20px var(--vt); min-height: 44px; }
-.check input { width: 22px; height: 22px; }
 .danger { background: var(--red); color: #fff; }
-.mod { margin-top: 28px; }
+.live { overflow-wrap: anywhere; }
+.site { display: grid; grid-template-columns: 110px auto minmax(0, 1fr); gap: 8px 18px; align-items: center; padding: 16px 0; border-top: 2px dashed rgba(43, 29, 20, .25); }
+.site b { font: 19px var(--pix); }
+.site .hint { grid-column: 2 / -1; margin: 0; font: 15px/1.5 var(--read); color: var(--ink-soft); }
+.site .done { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; overflow-wrap: anywhere; }
+.site .url { grid-column: 3; }
+.site.other .url { grid-column: 2 / -1; }
 .mod li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px 0; border-top: 2px dashed rgba(43, 29, 20, .2); }
 .mod ul { list-style: none; padding: 0; margin: 0; }
 .mod p { margin: 4px 0 0; font: 15.5px/1.5 var(--read); white-space: pre-wrap; overflow-wrap: anywhere; }
 .mod .hidden p { opacity: .5; text-decoration: line-through; }
 code.id { font-size: 14px; background: var(--paper-2); padding: 2px 6px; overflow-wrap: anywhere; }
-@media (max-width: 900px) { .layout, .panes { grid-template-columns: minmax(0, 1fr); } .preview { min-height: 200px; } }
+@media (max-width: 1000px) {
+  .layout, .panes { grid-template-columns: minmax(0, 1fr); }
+  .layout > aside { order: 2; }
+  .preview { height: auto; min-height: 120px; }
+  .site { grid-template-columns: minmax(0, 1fr); }
+  .site > * { grid-column: 1 !important; }
+}
 </style>
 </head>
 <body>
 <header class="bar">
   <h1>Writing desk</h1>
-  <a href="index.html#board">Board ↗</a>
-  <a href="blog.html">All posts ↗</a>
+  <a href="index.html">Home</a>
+  <a href="blog.html">Blog</a>
   <button type="button" id="signout" hidden>Sign out</button>
 </header>
 <main id="main"></main>
@@ -66,145 +95,6 @@ code.id { font-size: 14px; background: var(--paper-2); padding: 2px 6px; overflo
 <script src="https://cdn.jsdelivr.net/npm/marked@18.3.0/lib/marked.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script src="assets/blogcore.js"></script>
-<script>
-{
-  const esc = Blog.esc, db = Blog.db, main = document.getElementById("main");
-  const $ = s => document.querySelector(s);
-  const slugify = t => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "post";
-
-  /* ---------- Not connected yet: explain what to do ---------- */
-  if (!Blog.live) {
-    main.innerHTML = `<div class="paper narrow"><h2>The desk isn't wired up yet</h2>
-      <p>Posts, comments and reactions are stored in Supabase. Until <code>assets/config.js</code> has your project URL and anon key, the site shows sample posts.</p>
-      <p>Follow the steps in <b>README.md</b> (about ten minutes): create a free Supabase project, run <code>supabase/schema.sql</code>, paste two values into <code>assets/config.js</code>, then make yourself an admin.</p></div>`;
-  } else {
-    db.auth.onAuthStateChange((_e, session) => { setTimeout(() => route(session), 0); });
-  }
-  $("#signout").addEventListener("click", () => db.auth.signOut());
-
-  let lastUser = undefined;
-  async function route(session) {
-    const user = session && session.user;
-    if (user && lastUser === user.id) return; lastUser = user ? user.id : null;
-    $("#signout").hidden = !user;
-    if (!user) return signIn();
-    const { data: admin } = await db.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
-    if (!admin) {
-      main.innerHTML = `<div class="paper narrow"><h2>Almost there</h2><p>You're signed in, but this account isn't an admin yet. In Supabase's SQL editor, run:</p>
-        <p><code class="id">insert into admins (user_id) values ('${esc(user.id)}');</code></p><p>Then refresh this page.</p></div>`;
-      return;
-    }
-    desk();
-  }
-
-  /* ---------- Sign in ---------- */
-  function signIn() {
-    main.innerHTML = `<form class="paper narrow" id="login"><h2>Sign in to write</h2>
-      <label for="em">Email</label><input type="email" id="em" autocomplete="username" required>
-      <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" required>
-      <p style="margin-top:16px"><button class="btn pxb" type="submit">Sit down at the desk</button></p><p class="msg" id="lmsg" role="status"></p></form>`;
-    $("#login").addEventListener("submit", async e => {
-      e.preventDefault(); $("#lmsg").textContent = "Checking…";
-      const { error } = await db.auth.signInWithPassword({ email: $("#em").value.trim(), password: $("#pw").value });
-      if (error) $("#lmsg").textContent = error.message;
-    });
-  }
-
-  /* ---------- The writing desk ---------- */
-  let posts = [], editing = null, confirmDel = false;
-  async function desk() {
-    main.innerHTML = `<div class="layout">
-      <aside class="paper"><h2>Notes</h2><p><button class="btn pxb" type="button" id="new">+ New post</button></p><ul class="posts" id="plist"></ul></aside>
-      <section>
-        <form class="paper" id="ed">
-          <label for="title">Title</label><input type="text" id="title" maxlength="140" required>
-          <label for="slug">Link name <span class="meta">(blog.html?p=…)</span></label><input type="text" id="slug" maxlength="80" pattern="[a-z0-9-]+" required>
-          <span class="lbl" id="clbl">Sticky-note colour</span>
-          <div class="swatches" role="radiogroup" aria-labelledby="clbl">${Object.entries(Blog.COLORS).map(([k, c]) =>
-            `<label><input type="radio" name="color" value="${k}" aria-label="${k}"><span style="--c:${c}"></span></label>`).join("")}</div>
-          <div class="panes">
-            <div><label for="body">Post (Markdown)</label><textarea id="body" spellcheck="true"></textarea></div>
-            <div><span class="lbl">Preview</span><div class="preview" id="prev"></div></div>
-          </div>
-          <div class="row" style="margin-top:14px">
-            <label class="check"><input type="checkbox" id="pub"> Published (pinned on the board)</label>
-            <button class="btn pxb" type="submit">Save</button>
-            <button class="btn pxb danger" type="button" id="del" hidden>Delete</button>
-          </div>
-          <p class="msg" id="emsg" role="status"></p>
-        </form>
-        <div class="paper mod"><h2>Recent comments</h2><ul id="mlist"></ul></div>
-      </section></div>`;
-    $("#new").addEventListener("click", () => load(null));
-    $("#title").addEventListener("input", () => { if (!$("#slug").dataset.touched) $("#slug").value = slugify($("#title").value); saveDraft(); });
-    $("#slug").addEventListener("input", () => { $("#slug").dataset.touched = "1"; });
-    $("#body").addEventListener("input", () => { preview(); saveDraft(); });
-    $("#ed").addEventListener("submit", save);
-    $("#del").addEventListener("click", del);
-    await refresh(); load(posts[0] || null); loadComments();
-  }
-  async function refresh() {
-    const { data, error } = await db.from("posts").select("*").order("created_at", { ascending: false });
-    if (error) { $("#emsg").textContent = error.message; return; }
-    posts = data;
-    $("#plist").innerHTML = posts.map(p => `<li><button type="button" data-id="${p.id}" style="--nc:${Blog.COLORS[p.note_color]}" aria-current="${editing && editing.id === p.id}">
-      ${esc(p.title)}<small>${p.published ? "published" : "draft"} · ${esc(Blog.fmtDate(p.created_at))}</small></button></li>`).join("") || `<li class="meta">No posts yet.</li>`;
-    $("#plist").onclick = e => { const b = e.target.closest("button"); if (b) load(posts.find(p => p.id === b.dataset.id)); };
-  }
-  const draftKey = () => "nook-draft-" + (editing ? editing.id : "new");
-  function saveDraft() { Blog.store.set(draftKey(), { title: $("#title").value, body: $("#body").value }); }
-  function load(p) {
-    editing = p; confirmDel = false;
-    const d = Blog.store.get(draftKey(), null);
-    $("#title").value = p ? p.title : ""; $("#slug").value = p ? p.slug : ""; $("#body").value = p ? p.body_md : "";
-    $("#slug").dataset.touched = p ? "1" : "";
-    $("#pub").checked = p ? p.published : false;
-    const col = p ? p.note_color : "yellow"; document.querySelectorAll("[name=color]").forEach(r => r.checked = r.value === col);
-    $("#del").hidden = !p; $("#del").textContent = "Delete";
-    $("#emsg").textContent = "";
-    if (d && (d.title !== $("#title").value || d.body !== $("#body").value) && (d.title || d.body)) {
-      $("#title").value = d.title; $("#body").value = d.body; $("#emsg").textContent = "Restored your unsaved draft.";
-      if (!p) $("#slug").value = slugify(d.title);
-    }
-    preview();
-    document.querySelectorAll("#plist button").forEach(b => b.setAttribute("aria-current", String(!!p && b.dataset.id === p.id)));
-  }
-  function preview() { $("#prev").innerHTML = Blog.render($("#body").value) || `<p class="meta">Your preview appears here.</p>`; }
-  async function save(e) {
-    e.preventDefault();
-    const row = { title: $("#title").value.trim(), slug: slugify($("#slug").value), body_md: $("#body").value,
-      note_color: (document.querySelector("[name=color]:checked") || {}).value || "yellow", published: $("#pub").checked, updated_at: new Date().toISOString() };
-    if (!row.title) { $("#emsg").textContent = "Give it a title first."; return; }
-    $("#emsg").textContent = "Saving…";
-    const q = editing ? db.from("posts").update(row).eq("id", editing.id).select().single() : db.from("posts").insert(row).select().single();
-    const { data, error } = await q;
-    if (error) { $("#emsg").textContent = error.code === "23505" ? "Another post already uses that link name." : error.message; return; }
-    Blog.store.set(draftKey(), null);
-    editing = data; await refresh(); load(data);
-    $("#emsg").textContent = data.published ? "Saved and pinned to the board." : "Saved as a draft.";
-  }
-  async function del() {
-    if (!editing) return;
-    if (!confirmDel) { confirmDel = true; $("#del").textContent = "Click again to delete for good"; return; }
-    const { error } = await db.from("posts").delete().eq("id", editing.id);
-    if (error) { $("#emsg").textContent = error.message; return; }
-    Blog.store.set(draftKey(), null); await refresh(); load(posts[0] || null); $("#emsg").textContent = "Deleted."; loadComments();
-  }
-
-  /* ---------- Comment moderation ---------- */
-  async function loadComments() {
-    const { data, error } = await db.from("comments").select("id,name,body,hidden,created_at,posts(title)").order("created_at", { ascending: false }).limit(40);
-    if (error) { $("#mlist").innerHTML = `<li>${esc(error.message)}</li>`; return; }
-    $("#mlist").innerHTML = data.length ? data.map(c => `<li class="${c.hidden ? "hidden" : ""}"><div><b>${esc(c.name)}</b> <span class="meta">on “${esc(c.posts ? c.posts.title : "?")}” · ${esc(Blog.fmtDate(c.created_at))}</span><p>${esc(c.body)}</p></div>
-      <div class="row"><button class="btn pxb alt" type="button" data-hide="${c.id}" data-h="${c.hidden}">${c.hidden ? "Show" : "Hide"}</button><button class="btn pxb danger" type="button" data-del="${c.id}">Delete</button></div></li>`).join("")
-      : `<li>No comments yet.</li>`;
-    $("#mlist").onclick = async e => {
-      const h = e.target.closest("[data-hide]"), d = e.target.closest("[data-del]");
-      if (h) { await db.from("comments").update({ hidden: h.dataset.h !== "true" }).eq("id", h.dataset.hide); loadComments(); }
-      if (d) { if (d.dataset.sure) { await db.from("comments").delete().eq("id", d.dataset.del); loadComments(); } else { d.dataset.sure = "1"; d.textContent = "Sure?"; } }
-    };
-  }
-}
-</script>
+<script src="assets/write.js"></script>
 </body>
 </html>

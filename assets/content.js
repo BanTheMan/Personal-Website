@@ -21,6 +21,30 @@ window.NOOK = {
   // empty, the site simply doesn't show a channel link.
   youtube: "",
 
+  // The site's public address. Used for the "originally posted at" link when you
+  // repost something, so it has to be the address visitors use.
+  siteUrl: "https://bantheman.github.io/Personal-Website/",
+
+  /* ------------------------------------------------------------------------
+     SITES YOU REPOST ON: each one gets a row at the writing desk (write.html)
+     after you publish. Add, remove or reorder freely.
+     host:  the site's address, used to recognise links you paste in
+     copy:  what the copy button puts on your clipboard
+              "formatted"  the whole post with its formatting, for rich editors
+              "dev"        Markdown with DEV's settings block (title, tags, original link)
+              "markdown"   plain Markdown
+              "link"       the title and a link back to the post
+     open:  the page to paste it into. {url} becomes the post's address.
+     tip:   a reminder shown next to the buttons
+     PLACEHOLDER: keep the ones you use.
+     ------------------------------------------------------------------------ */
+  repostSites: [
+    { name: "Medium", host: "medium.com", copy: "formatted", open: "https://medium.com/new-story", tip: "In More settings, under Advanced Settings, tick “originally published elsewhere” and paste the original link." },
+    { name: "DEV", host: "dev.to", copy: "dev", open: "https://dev.to/new", tip: "Arrives as a draft with the original link and topics filled in. Needs DEV's basic Markdown editor." },
+    { name: "Substack", host: "substack.com", copy: "formatted", open: "https://substack.com/home", tip: "Start a new post and paste." },
+    { name: "LinkedIn", host: "linkedin.com", copy: "link", open: "https://www.linkedin.com/sharing/share-offsite/?url={url}", tip: "Opens a share box with the link in it." }
+  ],
+
   /* ------------------------------------------------------------------------
      THE HOMEPAGE
      ------------------------------------------------------------------------ */
@@ -226,11 +250,11 @@ window.NOOK = {
      color: yellow | pink | blue | green | orange
      ------------------------------------------------------------------------ */
   demoPosts: [
-    { slug: "e-waste-cluster", title: "Why I built a cluster out of e-waste", color: "yellow", date: "2026-11-02",
+    { slug: "e-waste-cluster", title: "Why I built a cluster out of e-waste", topics: ["HPC", "Hardware"], color: "yellow", date: "2026-11-02",
       body: "*Sample post: write your real ones at write.html.*\n\nFour desktops, three different GPUs, one cheap switch. It is slower than a single modern card, and it taught me more about HPC than any lecture.\n\n## What I learned\n\n- Scheduling is the easy part. Networking is the hard part.\n- Mixed CUDA and ROCm is possible, and humbling.\n" },
-    { slug: "ants-distributed", title: "Ants are a distributed system with no scheduler", color: "green", date: "2026-10-14",
+    { slug: "ants-distributed", title: "Ants are a distributed system with no scheduler", topics: ["Systems", "Nature"], color: "green", date: "2026-10-14",
       body: "*Sample post: write your real ones at write.html.*\n\nA colony allocates work with no central plan: local signals, simple rules, and a lot of redundancy. Compare that with SLURM, which is very much a central plan.\n" },
-    { slug: "analysis-ml-brain", title: "What real analysis did to my ML brain", color: "pink", date: "2026-09-20",
+    { slug: "analysis-ml-brain", title: "What real analysis did to my ML brain", topics: ["Math", "Machine learning"], color: "pink", date: "2026-09-20",
       body: "*Sample post: write your real ones at write.html.*\n\nAfter a semester of epsilons, I can't read 'the loss converges' without asking: in what sense, and how fast?\n" }
   ]
 };

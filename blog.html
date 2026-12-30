@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The board · Brandon's Nook</title>
+<title>Blog · Brandon's Nook</title>
 <meta name="claude:search" content="The blog of a cozy pixel-art personal website: posts written as sticky notes, each opening to a full article on a sheet of paper with emoji reactions and visitor comments.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,17 +44,28 @@ textarea { min-height: 120px; resize: vertical; }
 .hp { position: absolute; left: -9999px; }
 .msg { font: 20px var(--vt); min-height: 1.2em; margin: 0; }
 .demo-note { font: 20px var(--vt); background: var(--ink); color: var(--paper); padding: 8px 14px; margin: 0 0 22px; }
-.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 24px; padding: 28px; background: #3f6b4e; }
-.note { display: flex; flex-direction: column; aspect-ratio: 1; padding: 20px 14px 12px; text-decoration: none; color: var(--ink); background: var(--nc); transform: rotate(var(--r)); box-shadow: var(--px) var(--px) 0 rgba(0, 0, 0, .25); transition: transform .2s steps(3); }
-.note:hover, .note:focus-visible { transform: rotate(0) translateY(-6px); }
-.note b { font: 700 19px/1.15 var(--pix); }
-.note .meta { margin-top: auto; }
-.page-title { font: 700 clamp(30px, 6vw, 44px) var(--pix); color: var(--text); margin: 0 0 18px; }
+main.wide { max-width: 1160px; }
+.wide h1 { font-family: var(--sign); font-size: clamp(28px, 4vw, 40px); margin-bottom: 20px; }
+.green { padding: clamp(20px, 3vw, 38px); background: #3f6b4e; color: #fff8ea; border: 12px solid #9a6537; outline: var(--px) solid #2b1d14; }
+.found { margin: 0 0 22px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; }
+.tags a, .also a { color: var(--ink); min-height: 32px; }
+.also { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 30px; padding: 10px 16px; background: var(--paper-2); }
+.also a { line-height: 40px; }
+.also button { min-height: 40px; padding: 0; border: 0; background: none; text-decoration: underline; cursor: pointer; }
+.player { margin-top: 20px; }
+.more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px; margin-top: 28px; }
+.more a { padding: 14px 18px; background: var(--paper); color: var(--ink); border: var(--px) solid var(--ink); text-decoration: none; }
+.more span { display: block; color: #8a3320; }
+.more a:last-child:not(:first-child) { text-align: right; }
 </style>
 </head>
 <body>
 <header class="bar">
-  <a href="index.html#board">◀ Back to the board</a>
+  <a href="index.html">◀ Home</a>
+  <a href="blog.html">All posts</a>
+  <a href="write.html?new" id="new" hidden>+ New post</a>
+  <a href="write.html" id="edit" hidden>Edit this post</a>
   <a class="name" href="index.html">Brandon's Nook</a>
 </header>
 <main id="main" aria-live="polite"><p class="meta">Unpinning…</p></main>
@@ -67,28 +78,60 @@ textarea { min-height: 120px; resize: vertical; }
 <script>
 {
   const esc = Blog.esc, main = document.getElementById("main");
-  const demoNote = Blog.live ? "" : `<p class="demo-note">Demo mode: the blog isn't connected to Supabase yet, so reactions and comments only save in your own browser.</p>`;
+  const demoNote = Blog.live ? "" : `<p class="demo-note">Demo mode: the blog isn't connected to Supabase yet, so posts, reactions and comments only save in your own browser.</p>`;
   const slug = new URLSearchParams(location.search).get("p");
-  const TILT = [-3, 2, -1.5, 3, -2.5, 1.5];
+  // You, signed in: shortcuts to the writing desk.
+  Blog.isAdmin().then(me => {
+    if (!me) return;
+    document.getElementById("new").hidden = false;
+    if (slug) { const a = document.getElementById("edit"); a.hidden = false; a.href = "write.html?edit=" + encodeURIComponent(slug); }
+  }).catch(() => {});
 
-  // No ?p= → show every post as a sticky note.
+  // No ?p= → every post, with search and topics. The address keeps up, so a search can be shared.
   async function showList() {
-    const posts = await Blog.listPosts();
-    document.title = "The board · Brandon's Nook";
-    main.innerHTML = `<h1 class="page-title">Everything on the board</h1>${demoNote}
-      <div class="list">${posts.length ? posts.map((p, i) => `<a class="note" href="?p=${encodeURIComponent(p.slug)}" style="--nc:${Blog.COLORS[p.note_color] || Blog.COLORS.yellow};--r:${TILT[i % TILT.length]}deg">
-        <b>${esc(p.title)}</b><span class="meta">${esc(Blog.fmtDate(p.created_at))} · ${p.comment_count || 0} comments</span></a>`).join("")
-        : `<p class="meta" style="color:#e9f3e4">Nothing pinned yet.</p>`}</div>`;
+    const posts = await Blog.listPosts(), params = new URLSearchParams(location.search);
+    let topic = params.get("topic") || "";
+    main.className = "wide"; main.removeAttribute("aria-live");   // the result count announces changes instead
+    main.innerHTML = `<h1>The blog</h1>${demoNote}<div class="green">
+      <div class="find"><form role="search" id="find"><input type="search" id="q" aria-label="Search posts" placeholder="Search posts"></form>
+        <div class="topics" id="topics" role="group" aria-label="Topics"></div></div>
+      <p class="found" id="found" role="status"></p><div class="notes" id="notes"></div></div>`;
+    const q = document.getElementById("q"), all = Blog.topics(posts);
+    q.value = params.get("q") || "";
+    topic = all.find(t => t.toLowerCase() === topic.toLowerCase()) || "";
+    document.getElementById("find").addEventListener("submit", e => e.preventDefault());
+    q.addEventListener("input", draw);
+    document.getElementById("topics").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { topic = b.dataset.t === topic ? "" : b.dataset.t; draw(); } });
+    function draw() {
+      const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const hits = posts.filter(p => {
+        const text = [p.title, p.topics.join(" "), p.body_md].join(" ").toLowerCase();
+        return (!topic || p.topics.includes(topic)) && words.every(w => text.includes(w));
+      });
+      document.getElementById("topics").innerHTML = all.length ? ["", ...all].map(t => `<button type="button" data-t="${esc(t)}" aria-pressed="${t === topic}">${esc(t || "Everything")}</button>`).join("") : "";
+      document.getElementById("notes").innerHTML = hits.map(Blog.note).join("");
+      document.getElementById("found").textContent = !posts.length ? "Nothing pinned yet." : !hits.length ? "No posts match. Try fewer words or another topic."
+        : words.length || topic ? `${hits.length} of ${posts.length} posts` : `${posts.length} post${posts.length === 1 ? "" : "s"}, newest first`;
+      const u = new URLSearchParams(); if (q.value.trim()) u.set("q", q.value.trim()); if (topic) u.set("topic", topic);
+      try { history.replaceState(null, "", location.pathname + (u.size ? "?" + u : "")); } catch (e) {}
+    }
+    draw();
   }
 
   // ?p=slug → the post, its reactions and its comments.
   async function showPost() {
-    const post = await Blog.getPost(slug);
+    const posts = await Blog.listPosts(), at = posts.findIndex(p => p.slug === slug), post = posts[at];
     if (!post) { main.innerHTML = `<div class="paper"><h1>This note fell off the board</h1><p>There's no post called “${esc(slug)}”. <a href="blog.html">See every post</a>.</p></div>`; return; }
     document.title = post.title + " · Brandon's Nook";
+    const video = (window.NOOK.videos || []).find(v => v.post === slug && v.youtube);
+    const newer = posts[at - 1], older = posts[at + 1], step = (p, label) => p ? `<a href="?p=${encodeURIComponent(p.slug)}"><span>${label}</span>${esc(p.title)}</a>` : "";
+    const canon = document.createElement("link"); canon.rel = "canonical"; canon.href = Blog.postUrl(slug); document.head.append(canon);
     main.innerHTML = `${demoNote}<article class="paper">
-        <h1>${esc(post.title)}</h1><p class="meta">${esc(Blog.fmtDate(post.created_at))}</p>
+        <h1>${esc(post.title)}</h1><p class="meta">${esc(Blog.fmtDate(post.date))} · ${Blog.minutes(post.body_md)} min read</p>
+        ${post.topics.length ? `<p class="tags">${post.topics.map(t => `<a href="?topic=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</p>` : ""}
+        ${video ? `<div class="player">${Blog.player(video.youtube, video.title)}</div>` : ""}
         <div class="prose">${Blog.render(post.body_md)}</div>
+        <div class="also">${Blog.reposts(post).length ? `<span>Also posted on</span>${Blog.alsoOn(post)}` : ""}<button type="button" id="copy">Copy link</button></div>
         <div class="reacts" id="reacts" role="group" aria-label="Reactions"></div>
         <h2 class="c" id="ch">Comments</h2>
         <ul class="comments" id="comments" aria-labelledby="ch"></ul>
@@ -98,7 +141,10 @@ textarea { min-height: 120px; resize: vertical; }
           <label class="hp" aria-hidden="true">Leave this empty <input id="cweb" tabindex="-1" autocomplete="off"></label>
           <div><button class="btn pxb" type="submit">Pin my comment</button></div>
           <p class="msg" id="cmsg" role="status"></p>
-        </form></article>`;
+        </form></article><nav class="more" aria-label="More posts">${step(newer, "Newer post")}${step(older, "Older post")}</nav>`;
+    document.getElementById("copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(Blog.postUrl(slug)); toast("Link copied"); } catch (e) { toast(Blog.postUrl(slug)); }
+    });
     try { const n = Blog.store.get("nook-name", ""); document.getElementById("cname").value = n; } catch (e) {}
     await Promise.all([drawReactions(post), drawComments(post)]);
 

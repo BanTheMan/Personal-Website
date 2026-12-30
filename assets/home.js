@@ -21,7 +21,7 @@
       + (v.youtube ? `<button type="button" class="play">${PLAY}Play video</button>` : `<span class="play">Not filmed yet</span>`);
     const play = $("#screen button");
     // The YouTube player only loads once someone presses play.
-    if (play) play.addEventListener("click", () => { $("#screen").innerHTML = Sheets.player(v.youtube, v.title, true); $("#screen iframe").focus(); });
+    if (play) play.addEventListener("click", () => { $("#screen").innerHTML = Blog.player(v.youtube, v.title, true); $("#screen iframe").focus(); });
 
     const nb = N.notebooks.findIndex(n => n.title === v.notebook), fo = N.folders.findIndex(f => f.title === v.folder);
     $("#now").innerHTML = `<p class="kicker">${v.youtube ? "On screen now" : "Coming up"}</p><h2>${esc(v.title)}</h2><p class="text">${esc(v.text)}</p>
@@ -39,22 +39,16 @@
     tune(0);
   } else { $(".tv").hidden = true; $("#now").hidden = true; }
 
-  /* ---------- The board: the three newest posts ---------- */
-  // The first real paragraph of a post, as plain text. Skips headings and the "sample post" line.
-  function excerpt(md) {
-    const para = (md || "").split(/\n{2,}/).map(p => p.trim()).find(p => p && !/^(#|```|!\[|[-*] |>|\*Sample post)/.test(p)) || "";
-    const text = para.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").replace(/\s+/g, " ");
-    return text.length > 180 ? text.slice(0, 180).replace(/\s\S*$/, "") + "…" : text;
-  }
-  const TILT = [-1.5, 1.2, -0.8];
-  Blog.listPosts({ bodies: true }).then(posts => {
+  /* ---------- The blog: newest post by the greeting, six on the board ---------- */
+  Blog.listPosts().then(posts => {
     $("#board-demo").hidden = Blog.live;
-    $("#notes").innerHTML = posts.slice(0, 3).map((p, i) => {
-      const filmed = videos.some(v => v.post === p.slug && v.youtube), n = p.comment_count || 0;
-      return `<a class="note" href="blog.html?p=${encodeURIComponent(p.slug)}" style="--nc:${Blog.COLORS[p.note_color] || Blog.COLORS.yellow};--r:${TILT[i]}deg">
-        <b>${esc(p.title)}</b><span class="ex">${esc(excerpt(p.body_md))}</span>
-        <span class="when">${esc(Blog.fmtDate(p.created_at))}${filmed ? " · has a video" : ""}${n ? ` · ${n} comment${n === 1 ? "" : "s"}` : ""}</span></a>`;
-    }).join("") || `<p>Nothing pinned yet. The first post is on its way.</p>`;
+    $("#notes").innerHTML = posts.slice(0, 6).map(Blog.note).join("") || `<p>Nothing pinned yet. The first post is on its way.</p>`;
+    $("#all-posts").textContent = posts.length > 6 ? `All ${posts.length} posts` : "All posts";
+    $("#topics").innerHTML = Blog.topics(posts).slice(0, 8).map(t => `<a href="blog.html?topic=${encodeURIComponent(t)}">${esc(t)}</a>`).join("");
+    if (posts[0]) {
+      const a = $("#newest"); a.hidden = false; a.href = "blog.html?p=" + encodeURIComponent(posts[0].slug);
+      a.innerHTML = `<span>Newest post, ${esc(Blog.fmtDate(posts[0].date))}</span><b>${esc(posts[0].title)}</b>`;
+    }
   }).catch(err => { console.error(err); $("#notes").innerHTML = `<p>The notes blew off the board. Try refreshing in a minute.</p>`; });
 
   /* ---------- The desk: research folders and project notebooks ---------- */

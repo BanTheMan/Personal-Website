@@ -38,6 +38,11 @@ button.play:hover { background: var(--brass); }
 .intro { flex: 1 1 340px; padding-bottom: 34px; }
 .intro h1 { font: 700 clamp(30px, 3.4vw, 42px)/1.12 var(--sign); text-wrap: balance; }
 .intro .lead { margin: 18px 0 26px; }
+/* the newest post, stuck next to the greeting */
+.newest { display: block; margin: 0 0 26px; padding: 16px 20px; background: #ffe98a; color: #2b1d14; text-decoration: none; box-shadow: 6px 8px 0 rgba(43, 29, 20, .22); transform: rotate(-1deg); transition: transform .2s steps(3); }
+.newest:hover { transform: rotate(0) translateY(-4px); }
+.newest span { display: block; color: #8a3320; }
+.newest b { font: 400 22px/1.25 var(--pix); text-decoration: underline; }
 .card { padding: 20px 22px; background: var(--paper); color: var(--ink); border: var(--px) solid #2b1d14; box-shadow: 8px 8px 0 rgba(43, 29, 20, .22); }
 .card .kicker, .stuck b { color: #9a3d28; font-weight: 400; }
 .card p { margin: 0; }
@@ -53,12 +58,6 @@ button.play:hover { background: var(--brass); }
 .green .head { flex-wrap: wrap; margin-bottom: 28px; }
 .green .head a { line-height: 44px; }
 .green .demo { margin: 28px 0 0; }
-.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 30px; }
-.note { display: flex; flex-direction: column; min-height: 268px; padding: 24px 22px; background: var(--nc); color: #2b1d14; text-decoration: none; transform: rotate(var(--r)); box-shadow: 6px 8px 0 rgba(0, 0, 0, .25); transition: transform .2s steps(3); }
-.note:hover, .note:focus-visible { transform: rotate(0) translateY(-6px); }
-.note b { font: 400 24px/1.2 var(--pix); }
-.note .ex { margin: 12px 0; font: 16px/1.55 var(--read); }
-.note .when { margin-top: auto; }
 
 /* ---------- the desk ---------- */
 .desk { padding-top: 48px; border-top: 6px solid var(--wain-l); }

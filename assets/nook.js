@@ -206,7 +206,7 @@
       if (it.all) return `<a class="sticky all" href="blog.html" style="left:${x}px;top:${y}px;--r:${rot}deg;--nc:transparent"><b>All posts →</b><span class="meta" style="margin:6px 0 0">the whole archive</span></a>`;
       const p = it.post, c = NOTE_COLORS[p.note_color] || Object.values(NOTE_COLORS)[it.i % 6];
       return `<a class="sticky" href="blog.html?p=${encodeURIComponent(p.slug)}" style="left:${x}px;top:${y}px;--r:${rot}deg;--nc:${c}">
-        <b>${esc(p.title)}</b><span class="meta">${esc(Blog.fmtDate(p.created_at))} · ${p.comment_count || 0} comment${p.comment_count === 1 ? "" : "s"}</span></a>`;
+        <b>${esc(p.title)}</b><span class="meta">${esc(Blog.fmtDate(p.date))} · ${p.comment_count || 0} comment${p.comment_count === 1 ? "" : "s"}</span></a>`;
     });
     // marker doodles in some of the leftover cells
     const left = cells.slice(items.length);
