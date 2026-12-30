@@ -5,7 +5,8 @@
 --   • anyone can read published posts, comments and reaction counts
 --   • anyone can comment on or react to a published post
 --   • only admins (you) can write, edit, delete posts or moderate comments
--- Safe to run once on a new project.
+-- Run it once on a new project. If you ran an older version of this file before,
+-- run only the last part, from "TOPICS, REPOSTS AND PICTURES" down.
 -- ===========================================================================
 
 -- Who counts as an admin. You add yourself after signing up (see README).
@@ -90,3 +91,24 @@ create policy "anyone reacts to a published post" on public.reactions
   for insert with check (exists (select 1 from public.posts p where p.id = post_id and p.published));
 create policy "admins clear reactions" on public.reactions
   for delete using (public.is_admin());
+
+-- ===========================================================================
+-- TOPICS, REPOSTS AND PICTURES
+-- Safe to run again on a project that already has the tables above.
+-- ===========================================================================
+alter table public.posts
+  add column if not exists topics       text[] not null default '{}' check (cardinality(topics) <= 8),
+  add column if not exists reposts      jsonb  not null default '[]' check (jsonb_typeof(reposts) = 'array'),  -- [{"site": "Medium", "url": "https://…"}]
+  add column if not exists published_at timestamptz;                      -- when it first went live
+update public.posts set published_at = created_at where published and published_at is null;
+
+-- Pictures in posts: anyone can see them, only admins can add or remove them.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('post-images', 'post-images', true, 5242880, array['image/jpeg','image/png','image/webp','image/gif'])
+  on conflict (id) do nothing;
+drop policy if exists "admins add post images" on storage.objects;
+create policy "admins add post images" on storage.objects
+  for insert with check (bucket_id = 'post-images' and public.is_admin());
+drop policy if exists "admins delete post images" on storage.objects;
+create policy "admins delete post images" on storage.objects
+  for delete using (bucket_id = 'post-images' and public.is_admin());

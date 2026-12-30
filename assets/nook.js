@@ -1,5 +1,6 @@
 /* ==========================================================================
-   NOOK.JS: everything that moves on index.html
+   NOOK.JS: everything that moves on room.html, the walk-around room
+   (what opens when you click something lives in sheets.js)
    Reads all content from window.NOOK (assets/content.js).
    ========================================================================== */
 {
@@ -53,7 +54,6 @@
   // ◀ ▶ move one screen (so you can walk along the long desk), snapping to areas where they start.
   $("#prev").addEventListener("click", () => { room.scrollBy({ left: -room.clientWidth * 0.9, behavior: still() ? "auto" : "smooth" }); hideHint(); });
   $("#next").addEventListener("click", () => { room.scrollBy({ left: room.clientWidth * 0.9, behavior: still() ? "auto" : "smooth" }); hideHint(); });
-  $(".bar .name").addEventListener("click", e => { e.preventDefault(); go(0); });
   addEventListener("keydown", e => {
     const ae = document.activeElement;
     if ($("#sheet").open || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) return;
@@ -74,18 +74,6 @@
       beam.parentElement.appendChild(m);
     }
   });
-
-  /* ------------------------------------------------------------------
-     THE SHEET (dialog) used by everything clickable
-     ------------------------------------------------------------------ */
-  const sheet = $("#sheet");
-  function openSheet(title, html) {
-    $("#sheet-title").textContent = title; $("#sheet-body").innerHTML = html; $("#sheet-body").scrollTop = 0;
-    sheet.showModal();
-  }
-  $("#sheet-close").addEventListener("click", () => sheet.close());
-  sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
-  const link = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
 
   /* ------------------------------------------------------------------
      THE SHELF: each book is a 3D box (spine, top, covers) at its real
@@ -180,24 +168,10 @@
   $("#flyer-list").addEventListener("click", e => {
     const b = e.target.closest("button.flyer"); if (!b) return;
     const f = N.flyers[+b.dataset.i];
-    if (f.kind === "resume") openResume();
-    else openSheet(f.headline, (f.sub ? `<p class="meta">${esc(f.sub)}</p>` : "") + (f.body || [f.blurb]).map(p => `<p>${esc(p)}</p>`).join(""));
+    if (f.kind === "resume") Sheets.resume();
+    else Sheets.open(f.headline, (f.sub ? `<p class="meta">${esc(f.sub)}</p>` : "") + (f.body || [f.blurb]).map(p => `<p>${esc(p)}</p>`).join(""));
   });
-  function openResume() {
-    const R = N.resume;
-    const sec = (t, inner) => `<div class="resume-sec"><h3>${t}</h3>${inner}</div>`;
-    openSheet("Brandon Gomes · Résumé",
-      `<p class="links">${link("mailto:" + N.email, N.email)}${link(N.linkedin, "LinkedIn")}${link(N.github, "GitHub")}${R.pdf ? link(R.pdf, "PDF copy") : ""}</p>` +
-      sec("Education", R.education.map(e => `<div class="row"><b>${esc(e.what)}</b><span class="meta">${esc(e.when)}</span></div><p class="meta">${esc(e.where)}${e.note ? " · " + esc(e.note) : ""}</p>`).join("")) +
-      sec("Experience", R.experience.map(x => `<div class="row"><b>${esc(x.org)} · ${esc(x.role)}</b><span class="meta">${esc(x.when)}</span></div><p class="meta">${esc(x.where)}</p><ul>${x.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`).join("")) +
-      sec("Projects", `<ul>${R.projects.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`) +
-      sec("Skills", R.skills.map(([k, v]) => `<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join("")) +
-      sec("Activities", `<p>${esc(R.activities)}</p>`));
-  }
-  $("#dropbox").addEventListener("click", () => openSheet("The drop-off box",
-    `<p>If something in the nook helped you, made you laugh, or you'd just like to keep the GPUs warm and the coffee hot, you can leave a tip on Ko-fi.</p>
-     <p>It's completely optional. A comment on one of the board's posts makes my day too.</p>
-     <p><a class="btn pxb" href="${esc(N.kofi)}" target="_blank" rel="noopener">Leave a tip on Ko-fi ↗</a></p>`));
+  $("#dropbox").addEventListener("click", Sheets.tip);
 
   /* ------------------------------------------------------------------
      THE DISCUSSION BOARD: a wide whiteboard. Sticky notes (blog posts)
@@ -232,7 +206,7 @@
       if (it.all) return `<a class="sticky all" href="blog.html" style="left:${x}px;top:${y}px;--r:${rot}deg;--nc:transparent"><b>All posts →</b><span class="meta" style="margin:6px 0 0">the whole archive</span></a>`;
       const p = it.post, c = NOTE_COLORS[p.note_color] || Object.values(NOTE_COLORS)[it.i % 6];
       return `<a class="sticky" href="blog.html?p=${encodeURIComponent(p.slug)}" style="left:${x}px;top:${y}px;--r:${rot}deg;--nc:${c}">
-        <b>${esc(p.title)}</b><span class="meta">${esc(Blog.fmtDate(p.created_at))} · ${p.comment_count || 0} comment${p.comment_count === 1 ? "" : "s"}</span></a>`;
+        <b>${esc(p.title)}</b><span class="meta">${esc(Blog.fmtDate(p.date))} · ${p.comment_count || 0} comment${p.comment_count === 1 ? "" : "s"}</span></a>`;
     });
     // marker doodles in some of the leftover cells
     const left = cells.slice(items.length);
@@ -256,12 +230,6 @@
      (folders, course papers, notebooks) gets its own stretch of table,
      items scattered in two loose rows; the table grows with what's on it.
      ------------------------------------------------------------------ */
-  const papers = Object.fromEntries((N.readingList || []).map(p => [p.id, p]));
-  const cite = p => `<li class="cite">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener"><b>${esc(p.title)}</b></a>` : `<b>${esc(p.title)}</b>`}
-      <span class="meta">${esc(p.authors)} · ${esc(p.venue || "")} ${esc(p.year || "")}</span>${p.note ? `<small>${esc(p.note)}</small>` : ""}${p.example ? ` <span class="tag ex">example</span>` : ""}</li>`;
-  const citeBlock = ids => { const list = (ids || []).map(id => papers[id]).filter(Boolean); return list.length ? `<h3>Papers behind this</h3><ul class="cites">${list.map(cite).join("")}</ul>` : ""; };
-  const linkRow = links => links && links.length ? `<p class="links">${links.map(l => link(l.href, l.label + " ↗")).join("")}</p>` : "";
-
   const KIND = {            // footprint w × depth, and height (thickness) in px
     folder: { w: 210, dp: 150, hz: 8 },
     course: { w: 160, dp: 205, hz: 3 },
@@ -319,29 +287,10 @@
   $("#tabletop").addEventListener("click", e => {
     const b = e.target.closest(".thing"); if (!b) return;
     const i = +b.dataset.i;
-    if (b.dataset.k === "folder") { const f = N.folders[i];
-      openSheet(f.title, `<p><span class="tag">${esc(f.status || "ongoing")}</span></p><p>${esc(f.summary || "")}</p>`
-        + (f.notes && f.notes.length ? `<h3>Notes</h3><ul>${f.notes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
-        + (f.questions && f.questions.length ? `<h3>Open questions</h3><ul>${f.questions.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
-        + citeBlock(f.reads) + linkRow(f.links)); }
-    if (b.dataset.k === "course") { const c = N.courses[i];
-      openSheet(c.title, `<p class="meta">${esc(c.where)} · ${esc(c.when || "")}</p><p>${esc(c.note || "")}</p>${c.link ? `<p class="links">${link(c.link, "Credential ↗")}</p>` : ""}`); }
-    if (b.dataset.k === "nb") { const n = N.notebooks[i];
-      openSheet(n.title, n.entries.map(en => `<div class="entry"><p class="meta">${esc(en.date || "")}</p><p>${esc(en.text)}</p>
-        ${en.media && en.media.length ? `<div class="media">${en.media.map(media).join("")}</div>` : ""}${linkRow(en.links)}</div>`).join("") + citeBlock(n.reads)); }
-    if (b.dataset.k === "pile") openPile();
+    ({ folder: Sheets.folder, course: Sheets.course, nb: Sheets.notebook, pile: Sheets.pile })[b.dataset.k](i);
   });
-  const media = m => m.type === "image" ? `<img src="${esc(m.src)}" alt="${esc(m.alt || "")}" loading="lazy">`
-    : m.type === "video" ? `<video src="${esc(m.src)}" controls preload="metadata" playsinline></video>`
-    : m.type === "youtube" ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.id)}" title="${esc(m.title || "Video")}" allowfullscreen loading="lazy"></iframe>` : "";
-  function openPile() {
-    const used = {};
-    [...N.folders, ...N.notebooks].forEach(x => (x.reads || []).forEach(id => (used[id] = used[id] || []).push(x.title)));
-    openSheet("The paper pile", `<p>Papers I've read, and which projects they fed into.</p><ul class="cites">${(N.readingList || []).map(p =>
-      cite(p).replace("</li>", used[p.id] ? `<small>Used in: ${used[p.id].map(esc).join(", ")}</small></li>` : "</li>")).join("")}</ul>`);
-  }
 
-  // Start where the link points (index.html#board from the blog), else at the shelf.
+  // Start where the link points (room.html#shelf from the homepage), else at the shelf.
   const start = location.hash && areas.some(a => "#" + a.id === location.hash) ? areaIndex(location.hash.slice(1)) : 0;
   requestAnimationFrame(() => go(start, false));
 }

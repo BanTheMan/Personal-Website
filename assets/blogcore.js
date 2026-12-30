@@ -1,8 +1,8 @@
 /* ==========================================================================
    BLOGCORE.JS: one place that talks to the blog's storage.
    - LIVE mode: Supabase is configured in assets/config.js and its library loaded.
-   - DEMO mode: no Supabase yet. Uses NOOK.demoPosts, and keeps comments and
-     reactions in this browser only, so you can try everything out.
+   - DEMO mode: no Supabase yet. Starts from NOOK.demoPosts, and keeps posts,
+     comments and reactions in this browser only, so you can try everything out.
    Every page (index, blog, write) uses window.Blog.
    ========================================================================== */
 window.Blog = (function () {
@@ -24,25 +24,132 @@ window.Blog = (function () {
     return id;
   }
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const httpUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch (e) { return ""; } };
+
+  /* ---------- YouTube ---------- */
+  const youtubeId = u => { const m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/.exec(String(u).trim()); return m ? m[1] : ""; };
+  const player = (id, title, autoplay) => `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}${autoplay ? "?autoplay=1" : ""}" title="${esc(title || "Video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>`;
+
+  /* ---------- Reading a post's text ---------- */
   // Markdown → safe HTML. Falls back to plain paragraphs if the libraries didn't load.
-  function render(md) {
-    if (window.marked && window.DOMPurify) return DOMPurify.sanitize(marked.parse(md || ""));
-    return (md || "").split(/\n{2,}/).map(p => `<p>${esc(p)}</p>`).join("");
+  // A YouTube address alone on its line becomes a player. With videos: "label" it becomes
+  // a placeholder (for the preview), and with videos: "link" it stays an address (for reposts).
+  function render(md, { videos = "player" } = {}) {
+    const html = window.marked && window.DOMPurify ? DOMPurify.sanitize(marked.parse(md || ""))
+      : (md || "").split(/\n{2,}/).filter(p => p.trim()).map(p => `<p>${esc(p)}</p>`).join("");
+    const t = document.createElement("template"); t.innerHTML = html;
+    t.content.querySelectorAll("p").forEach(p => {
+      const id = !/\s/.test(p.textContent.trim()) && youtubeId(p.textContent);
+      if (!id || videos === "link") return;
+      const box = document.createElement("div"); box.className = "yt";
+      box.innerHTML = videos === "player" ? player(id) : "▶ This YouTube video plays here";
+      p.replaceWith(box);
+    });
+    return t.innerHTML;
   }
-  const demoPost = p => ({ id: p.slug, slug: p.slug, title: p.title, note_color: p.color || "yellow", body_md: p.body, created_at: p.date, comment_count: (store.get("nook-demo-c-" + p.slug, [])).length });
+  const paragraphs = md => (md || "").split(/\n{2,}/).map(p => p.trim());
+  const plain = md => md.replace(/<[^>]+>/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").replace(/\s+/g, " ").trim();
+  // The first real paragraph as plain text. Skips headings, pictures, videos and the "sample post" line.
+  function excerpt(md, max = 180) {
+    const text = plain(paragraphs(md).find(p => p && !/^(#|```|!\[|[-*] |>|\*Sample post)/.test(p) && !youtubeId(p)) || "");
+    return text.length > max ? text.slice(0, max).replace(/\s\S*$/, "") + "…" : text;
+  }
+  const minutes = md => Math.max(1, Math.round((md || "").split(/\s+/).length / 220));
+
+  /* ---------- Where a post lives, here and elsewhere ---------- */
+  const N = window.NOOK;
+  const postUrl = slug => new URL("blog.html?p=" + encodeURIComponent(slug), N.siteUrl || location.href).href;
+  // "https://medium.com/@me/x" → "Medium"; a site that isn't in repostSites goes by its address.
+  function siteName(url) {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    const known = (N.repostSites || []).find(s => host === s.host || host.endsWith("." + s.host));
+    return known ? known.name : host;
+  }
+  const reposts = p => (Array.isArray(p.reposts) ? p.reposts : []).filter(r => r && httpUrl(r.url));
+  const alsoOn = p => reposts(p).map(r => `<a href="${esc(httpUrl(r.url))}" target="_blank" rel="noopener">${esc(r.site || siteName(r.url))} ↗</a>`).join("");
+
+  // One post as a sticky note (homepage and blog page).
+  const TILT = [-1.5, 1.2, -0.8, 1, -1.2, 0.7];
+  function note(p, i) {
+    const n = p.comment_count || 0, filmed = (N.videos || []).some(v => v.post === p.slug && v.youtube);
+    const also = reposts(p).map(r => r.site || siteName(r.url));
+    return `<a class="note" href="blog.html?p=${encodeURIComponent(p.slug)}" style="--nc:${COLORS[p.note_color] || COLORS.yellow};--r:${TILT[i % TILT.length]}deg">
+      <b>${esc(p.title)}</b><span class="ex">${esc(excerpt(p.body_md))}</span>
+      <span class="when">${esc(fmtDate(p.date))} · ${minutes(p.body_md)} min read${filmed ? " · has a video" : ""}${n ? ` · ${n} comment${n === 1 ? "" : "s"}` : ""}${also.length ? `<br>Also on ${esc(also.join(", "))}` : ""}</span></a>`;
+  }
+
+  /* ---------- Posts ---------- */
+  // Every post gets a `date`: when it was published, or started if it's a draft.
+  const tidy = p => ({ ...p, topics: p.topics || [], reposts: p.reposts || [], date: p.published_at || p.created_at });
+  const byDate = (a, b) => new Date(b.date) - new Date(a.date);
+  const DEMO = "nook-demo-posts";
+  const demoAll = () => store.get(DEMO, null) || (N.demoPosts || []).map(p => ({ id: p.slug, slug: p.slug, title: p.title, note_color: p.color || "yellow", body_md: p.body, topics: p.topics || [], reposts: p.reposts || [], published: true, created_at: p.date, published_at: p.date }));
 
   async function listPosts() {
-    if (!live) return (window.NOOK.demoPosts || []).map(demoPost);
-    const { data, error } = await db.from("posts").select("id,slug,title,note_color,created_at,comments(count)").eq("published", true).order("created_at", { ascending: false });
+    if (!live) return demoAll().filter(p => p.published).map(p => ({ ...tidy(p), comment_count: store.get("nook-demo-c-" + p.id, []).length })).sort(byDate);
+    const { data, error } = await db.from("posts").select("id,slug,title,note_color,body_md,topics,reposts,created_at,published_at,comments(count)").eq("published", true);
     if (error) throw error;
-    return data.map(p => ({ ...p, comment_count: p.comments && p.comments[0] ? p.comments[0].count : 0 }));
+    return data.map(p => ({ ...tidy(p), comment_count: p.comments && p.comments[0] ? p.comments[0].count : 0 })).sort(byDate);
   }
-  async function getPost(slug) {
-    if (!live) { const p = (window.NOOK.demoPosts || []).find(x => x.slug === slug); return p ? demoPost(p) : null; }
-    const { data, error } = await db.from("posts").select("*").eq("slug", slug).maybeSingle();
+  // Topics in use, most used first.
+  function topics(posts) {
+    const n = {}; posts.forEach(p => p.topics.forEach(t => n[t] = (n[t] || 0) + 1));
+    return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b));
+  }
+
+  /* ---------- Writing (only works for you: the database checks) ---------- */
+  async function isAdmin() {
+    if (!live) return false;
+    const { data } = await db.auth.getSession(), user = data && data.session && data.session.user;
+    if (!user) return false;
+    const { data: row } = await db.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+    return !!row;
+  }
+  async function allPosts() {          // drafts too
+    if (!live) return demoAll().map(tidy).sort(byDate);
+    const { data, error } = await db.from("posts").select("*");
     if (error) throw error;
-    return data;
+    return data.map(tidy).sort(byDate);
   }
+  async function savePost(id, row) {   // id is null for a new post
+    if (!live) {
+      const all = demoAll();
+      if (all.some(p => p.slug === row.slug && p.id !== id)) throw new Error("Another post already uses that link name.");
+      const old = all.find(p => p.id === id), p = old ? Object.assign(old, row) : { id: "local-" + Date.now(), created_at: new Date().toISOString(), published_at: null, ...row };
+      if (!old) all.push(p);
+      try { localStorage.setItem(DEMO, JSON.stringify(all)); } catch (e) { throw new Error("This browser wouldn't store the post."); }
+      return tidy(p);
+    }
+    const q = id ? db.from("posts").update(row).eq("id", id) : db.from("posts").insert(row);
+    const { data, error } = await q.select().single();
+    if (error) throw error.code === "23505" ? new Error("Another post already uses that link name.") : error;
+    return tidy(data);
+  }
+  async function deletePost(id) {
+    if (!live) { store.set(DEMO, demoAll().filter(p => p.id !== id)); return; }
+    const { error } = await db.from("posts").delete().eq("id", id);
+    if (error) throw error;
+  }
+  // Stores a picture and returns its address. Big photos are shrunk first.
+  async function uploadImage(file) {
+    if (!live) throw new Error("Pictures can be added once the blog is connected.");
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error("Use a JPEG, PNG, WebP or GIF picture.");
+    let blob = file;
+    if (file.type !== "image/gif") {
+      const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      if (k < 1 || file.size > 1e6) {
+        const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        blob = await new Promise(r => c.toBlob(r, "image/webp", .86)) || file;   // Safari gives a PNG here; that's fine
+      }
+    }
+    if (blob.size > 5242880) throw new Error("That picture is over 5 MB. Try a smaller one.");
+    const path = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${blob.type.split("/")[1]}`;
+    const { error } = await db.storage.from("post-images").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
+    if (error) throw error;
+    return db.storage.from("post-images").getPublicUrl(path).data.publicUrl;
+  }
+
   async function reactionCounts(postId) {
     const counts = Object.fromEntries(REACTIONS.map(r => [r, 0]));
     if (!live) { Object.assign(counts, store.get("nook-demo-r-" + postId, {})); return counts; }
@@ -80,5 +187,6 @@ window.Blog = (function () {
   }
   const fmtDate = d => { const t = new Date(String(d).length === 10 ? d + "T12:00:00" : d); return isNaN(t) ? "" : t.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
 
-  return { live, db, REACTIONS, COLORS, esc, render, listPosts, getPost, reactionCounts, react, mine, comments, addComment, fmtDate, store };
+  return { live, db, REACTIONS, COLORS, esc, httpUrl, youtubeId, player, render, excerpt, minutes, postUrl, siteName, reposts, alsoOn, note, topics,
+    listPosts, isAdmin, allPosts, savePost, deletePost, uploadImage, reactionCounts, react, mine, comments, addComment, fmtDate, store };
 })();
