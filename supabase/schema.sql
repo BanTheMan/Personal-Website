@@ -1,10 +1,11 @@
 -- ===========================================================================
 -- Brandon's Nook: blog database
 -- Paste this whole file into Supabase → SQL Editor → New query → Run.
--- It creates posts, comments and reactions, and row-level security rules so:
+-- It creates posts, videos, comments and reactions, and row-level security rules so:
 --   • anyone can read published posts, comments and reaction counts
 --   • anyone can comment on or react to a published post
 --   • only admins (you) can write, edit, delete posts or moderate comments
+--   • the same goes for the videos on the homepage TV
 -- Run it once on a new project. If you ran an older version of this file before,
 -- run only the last part, from "TOPICS, REPOSTS AND PICTURES" down.
 -- ===========================================================================
@@ -93,7 +94,7 @@ create policy "admins clear reactions" on public.reactions
   for delete using (public.is_admin());
 
 -- ===========================================================================
--- TOPICS, REPOSTS AND PICTURES
+-- TOPICS, REPOSTS AND PICTURES (then VIDEOS and ACCESS)
 -- Safe to run again on a project that already has the tables above.
 -- ===========================================================================
 alter table public.posts
@@ -112,3 +113,37 @@ create policy "admins add post images" on storage.objects
 drop policy if exists "admins delete post images" on storage.objects;
 create policy "admins delete post images" on storage.objects
   for delete using (bucket_id = 'post-images' and public.is_admin());
+
+-- ---------------------------------------------------------------- videos
+-- The homepage TV. The video itself stays on YouTube; this keeps its id.
+create table if not exists public.videos (
+  id           uuid primary key default gen_random_uuid(),
+  youtube      text not null unique check (youtube ~ '^[A-Za-z0-9_-]{11}$'),
+  channel      text not null check (char_length(btrim(channel)) between 1 and 24),
+  title        text not null check (char_length(title) between 1 and 140),
+  about        text not null default '' check (char_length(about) <= 600),
+  post_id      uuid references public.posts on delete set null,          -- the write-up, if there is one
+  published    boolean not null default false,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  published_at timestamptz
+);
+alter table public.videos enable row level security;
+drop policy if exists "read published videos (admins read drafts too)" on public.videos;
+create policy "read published videos (admins read drafts too)" on public.videos
+  for select using (published or public.is_admin());
+drop policy if exists "admins write videos" on public.videos;
+create policy "admins write videos" on public.videos
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- ---------------------------------------------------------------- access
+-- Supabase no longer opens new tables to websites by itself, so say which
+-- actions the site may attempt. The policies above still decide who succeeds.
+grant usage on schema public to anon, authenticated;
+grant select on public.posts, public.videos, public.comments, public.reactions to anon, authenticated;
+grant insert on public.comments, public.reactions to anon, authenticated;
+grant insert, update, delete on public.posts, public.videos to authenticated;
+grant update, delete on public.comments to authenticated;
+grant delete on public.reactions to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;

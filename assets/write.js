@@ -1,8 +1,9 @@
 /* ==========================================================================
    WRITE.JS: the writing desk (write.html)
-   Write, publish, then repost. Once Supabase is connected you sign in first;
+   Write, publish, then repost. Or put a YouTube video on the homepage TV. Once Supabase is connected you sign in first;
    until then the desk runs in practice mode and saves in this browser only.
-   write.html?new starts a new post, write.html?edit=post-name opens one.
+   write.html?new starts a new post, write.html?edit=post-name opens one, and
+   write.html?video starts a new video.
    ========================================================================== */
 {
   const esc = Blog.esc, db = Blog.db, N = window.NOOK, main = document.getElementById("main");
@@ -38,15 +39,30 @@
   const PRACTICE = `<details class="paper practice"><summary>Practice mode: what you publish here is only visible in this browser. How to go live</summary>
     <p>Posts need somewhere to be stored before visitors can see them. It takes about ten minutes, once:</p>
     <ol><li>Create a free project at supabase.com.</li><li>In its SQL Editor, paste and run <code>supabase/schema.sql</code>.</li>
-    <li>Copy the project URL and anon key into <code>assets/config.js</code>.</li><li>Add yourself as a user, sign in on this page, and follow the last step it shows you.</li></ol>
+    <li>Copy the project URL and publishable key into <code>assets/config.js</code>.</li><li>Add yourself as a user, sign in on this page, and follow the last step it shows you.</li></ol>
     <p>README.md has each step in detail.</p></details>`;
   const TOOLS = [["Heading", "Heading", "h"], ["<b>B</b>", "Bold (Ctrl or ⌘ B)", "b"], ["<i>I</i>", "Italic (Ctrl or ⌘ I)", "i"], ["Link", "Link (Ctrl or ⌘ K)", "k"], ["List", "Bulleted list", "l"],
     ["Quote", "Quote", "q"], ["Code", "Code", "c"], ["Picture", "Add a picture", "img"], ["Video", "Add a YouTube video", "yt"]];
+  const VIDEO_FORM = `<form class="paper" id="ved" novalidate hidden>
+          <label for="vlink" style="margin-top:0">YouTube link</label><input type="text" inputmode="url" id="vlink" autocomplete="off" placeholder="https://youtu.be/…">
+          <div class="panes">
+            <div><label for="vchan" style="margin-top:0">TV channel</label><input type="text" id="vchan" maxlength="24" autocomplete="off" placeholder="Pick one, or type a new name">
+              <div class="sugg" id="vsugg"></div>
+              <label for="vtitle">Title</label><input type="text" id="vtitle" maxlength="140" autocomplete="off">
+              <label for="vabout">What it's about (optional)</label><textarea id="vabout" maxlength="600"></textarea>
+              <label for="vpost">Blog post that goes with it (optional)</label><select id="vpost"></select></div>
+            <div><span class="lbl">On the TV</span><div class="tvprev" id="vprev"></div>
+              <div class="row" id="vdone"><a class="btn pxb alt" href="index.html" target="_blank">See it on the TV</a><button class="btn pxb alt" type="button" id="vdesc">Copy text for the YouTube description</button></div></div>
+          </div>
+          <p class="row" id="vdanger"><button class="btn pxb alt" type="button" id="vunpub">Take it off the TV</button><button class="btn pxb danger" type="button" id="vdel">Delete</button></p>
+          <div class="row save"><button class="btn pxb" type="submit" id="vpub">Publish</button><button class="btn pxb alt" type="button" id="vdraft">Save draft</button><p class="msg" id="vmsg" role="status"></p></div>
+        </form>`;
   let posts = [], editing = null, confirmDel = false;
 
   async function desk() {
     main.innerHTML = `${Blog.live ? "" : PRACTICE}<div class="layout">
-      <aside class="paper"><button class="btn pxb" type="button" id="new">+ New post</button><ul class="posts" id="plist"></ul></aside>
+      <aside class="paper"><button class="btn pxb" type="button" id="new">+ New post</button><ul class="posts" id="plist"></ul>
+        <button class="btn pxb" type="button" id="vnew">+ New video</button><ul class="posts" id="vlist"></ul></aside>
       <section>
         <form class="paper" id="ed" novalidate>
           <label for="title" style="margin-top:0">Title</label><input type="text" id="title" maxlength="140" autocomplete="off">
@@ -68,6 +84,7 @@
           <div class="row save"><button class="btn pxb" type="submit" id="pub">Publish</button><button class="btn pxb alt" type="button" id="draft">Save draft</button><p class="msg" id="emsg" role="status"></p></div>
         </form>
         <div class="paper" id="share" hidden></div>
+        ${VIDEO_FORM}
         <div class="paper mod" id="mod" hidden><h2>Recent comments</h2><ul id="mlist"></ul></div>
       </section></div>`;
     $("#new").addEventListener("click", () => { load(null); $("#title").focus(); });
@@ -81,10 +98,12 @@
     $("#del").addEventListener("click", del);
     $("#title").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#body").focus(); } });
     ["#slug", "#topics"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); }));   // Enter never publishes by accident
-    editorTools();
+    editorTools(); videoDesk();
     if (!await refresh()) return;
+    await refreshVideos();
     const want = new URLSearchParams(location.search);
     load(want.has("new") ? null : posts.find(p => p.slug === want.get("edit")) || null);
+    if (want.has("video")) loadVideo(null);
     if (Blog.live) loadComments();
   }
   let prevT;
@@ -103,6 +122,7 @@
   const fields = () => Object.fromEntries(FIELDS.map(f => [f, $("#" + f).value]));
   const keep = () => Blog.store.set(draftKey(), fields());
   function load(p) {
+    $("#ed").hidden = false; $("#ved").hidden = true; document.querySelectorAll("#vlist button").forEach(b => b.setAttribute("aria-current", "false"));
     editing = p; confirmDel = false; $("#del").textContent = "Delete"; say("");
     const saved = { title: p ? p.title : "", body: p ? p.body_md : "", topics: p ? p.topics.join(", ") : "" };
     const d = Blog.store.get(draftKey(), null), use = d && FIELDS.some(f => (d[f] || "") !== saved[f]) && (d.title || d.body);
@@ -155,6 +175,89 @@
     if (!confirmDel) { confirmDel = true; $("#del").textContent = "Click again to delete for good"; return; }
     try { await Blog.deletePost(editing.id); } catch (err) { say("Not deleted: " + err.message); return; }
     Blog.store.set(draftKey(), null); await refresh(); load(null); say("Deleted."); if (Blog.live) loadComments();
+  }
+
+  /* ---------- Videos for the TV ---------- */
+  let videos = [], video = null, confirmVDel = false, vbusy = false;
+  const vsay = t => { $("#vmsg").textContent = t; };
+  // Takes a link in any of YouTube's shapes, with or without https:// in front.
+  const videoId = () => Blog.youtubeId($("#vlink").value.trim().replace(/^(?!https?:\/\/)/i, "https://"));
+  function videoDesk() {
+    $("#vnew").addEventListener("click", () => { loadVideo(null); $("#vlink").focus(); });
+    $("#vlink").addEventListener("input", () => { videoPreview(); fetchTitle(); });
+    $("#vtitle").addEventListener("input", () => { $("#vtitle").dataset.auto = ""; videoPreview(); });
+    $("#vchan").addEventListener("input", channels);
+    $("#vsugg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("#vchan").value = b.dataset.c; channels(); } });
+    $("#ved").addEventListener("submit", e => { e.preventDefault(); saveVideo(true); });
+    ["#vlink", "#vchan", "#vtitle"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); }));
+    $("#ved").addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); saveVideo(!!(video && video.published)); } });
+    $("#vdraft").addEventListener("click", () => saveVideo(false));
+    $("#vunpub").addEventListener("click", () => saveVideo(false));
+    $("#vdel").addEventListener("click", async () => {
+      if (!confirmVDel) { confirmVDel = true; $("#vdel").textContent = "Click again to delete for good"; return; }
+      try { await Blog.deleteVideo(video.id); } catch (err) { vsay("Not deleted: " + err.message); return; }
+      await refreshVideos(); loadVideo(null); vsay("Deleted here. It's still on YouTube.");
+    });
+    $("#vdesc").addEventListener("click", async () => {
+      const p = posts.find(x => x.id === video.post_id && x.published);
+      const text = [video.about, p && `Read the write-up: ${Blog.postUrl(p.slug)}`, N.siteUrl && `More of what I'm working on: ${N.siteUrl}`].filter(Boolean).join("\n\n");
+      try { await copy({ text }); vsay("Copied. Paste it into the video's description on YouTube."); } catch (err) { console.error(err); vsay("Your browser blocked copying. Allow clipboard access and try again."); }
+    });
+  }
+  async function refreshVideos() {
+    try { videos = await Blog.allVideos(); } catch (err) { console.error(err); $("#vlist").innerHTML = `<li class="meta">Couldn't load your videos: ${esc(err.message)}</li>`; return; }
+    $("#vlist").innerHTML = videos.map(v => `<li><button type="button" data-id="${esc(v.id)}">${esc(v.title)}<small>${v.published ? esc(v.channel) : "draft"} · ${esc(Blog.fmtDate(v.date))}</small></button></li>`).join("") || `<li class="meta">No videos yet.</li>`;
+    $("#vlist").onclick = e => { const b = e.target.closest("button"); if (b) { loadVideo(videos.find(v => v.id === b.dataset.id)); scrollTo({ top: 0 }); } };
+  }
+  function loadVideo(v) {
+    video = v; confirmVDel = false; $("#vdel").textContent = "Delete"; vsay("");
+    $("#ed").hidden = $("#share").hidden = true; $("#ved").hidden = false;
+    document.querySelectorAll("#plist button").forEach(b => b.setAttribute("aria-current", "false"));
+    document.querySelectorAll("#vlist button").forEach(b => b.setAttribute("aria-current", String(!!v && b.dataset.id === v.id)));
+    $("#vlink").value = v ? "https://youtu.be/" + v.youtube : ""; $("#vchan").value = v ? v.channel : "";
+    $("#vtitle").value = v ? v.title : ""; $("#vtitle").dataset.auto = v ? "" : "1"; $("#vabout").value = v ? v.about : "";
+    $("#vpost").innerHTML = `<option value="">None</option>` + posts.map(p => `<option value="${esc(p.id)}">${esc(p.title)}${p.published ? "" : " (draft)"}</option>`).join("");
+    $("#vpost").value = v && posts.some(p => p.id === v.post_id) ? v.post_id : "";
+    const on = !!(v && v.published);
+    $("#vpub").textContent = on ? "Save changes" : "Publish"; $("#vdraft").hidden = on;
+    $("#vdanger").hidden = !v; $("#vunpub").hidden = $("#vdone").hidden = !on;
+    channels(); videoPreview();
+  }
+  function channels() {
+    const seen = new Set([$("#vchan").value.trim().toLowerCase()]);
+    $("#vsugg").innerHTML = [...videos.map(v => v.channel), ...(N.videos || []).map(v => v.channel || "")].filter(c => c && !seen.has(c.toLowerCase()) && seen.add(c.toLowerCase()))
+      .map(c => `<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  }
+  function videoPreview() {
+    const id = videoId(), raw = $("#vlink").value.trim();
+    $("#vprev").innerHTML = id ? `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><b>${esc($("#vtitle").value || "Untitled")}</b>`
+      : `<p>${raw ? "That isn't a YouTube video link yet." : "Paste a link and the video's picture shows up here."}</p>`;
+  }
+  // Fills in the title from YouTube when it will tell us. If not, you type it.
+  async function fetchTitle() {
+    const id = videoId(); if (!id || !($("#vtitle").dataset.auto || !$("#vtitle").value)) return;
+    try {
+      const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id)), t = r.ok && (await r.json()).title;
+      if (t && videoId() === id && ($("#vtitle").dataset.auto || !$("#vtitle").value)) { $("#vtitle").value = String(t).slice(0, 140); $("#vtitle").dataset.auto = "1"; videoPreview(); }
+    } catch (e) {}
+  }
+  async function saveVideo(published) {
+    if (vbusy) return;
+    const youtube = videoId(), title = $("#vtitle").value.trim(), typed = $("#vchan").value.trim();
+    if (!youtube) { vsay("Paste the video's YouTube link first."); $("#vlink").focus(); return; }
+    if (!typed) { vsay("Pick a channel, or type a new one."); $("#vchan").focus(); return; }
+    if (!title) { vsay("Give it a title."); $("#vtitle").focus(); return; }
+    const channel = [...videos, ...(N.videos || [])].map(v => v.channel || "").find(c => c.toLowerCase() === typed.toLowerCase()) || typed;   // reuse the spelling you used before
+    const now = new Date().toISOString(), first = published && !(video && video.published);
+    const row = { youtube, title, channel, about: $("#vabout").value.trim(), post_id: $("#vpost").value || null, published, updated_at: now };
+    if (published && !(video && video.published_at)) row.published_at = now;
+    vbusy = true; $("#vpub").disabled = $("#vdraft").disabled = true; vsay(published ? "Publishing…" : "Saving…");
+    try {
+      const v = await Blog.saveVideo(video && video.id, row);
+      await refreshVideos(); loadVideo(videos.find(x => x.id === v.id) || v);
+      vsay(first ? "Published. It's on the homepage TV." : published ? "Changes saved." : "Saved as a draft. Only you can see it.");
+    } catch (err) { console.error(err); vsay("Not saved: " + err.message); }
+    vbusy = false; $("#vpub").disabled = $("#vdraft").disabled = false;
   }
 
   /* ---------- Formatting, pictures and videos ---------- */
