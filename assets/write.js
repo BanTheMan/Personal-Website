@@ -15,7 +15,7 @@
     const user = session && session.user;
     if (user && lastUser === user.id) return;
     lastUser = user ? user.id : null;
-    $("#signout").hidden = !user;
+    $("#signout").hidden = !user; $("#tonotify").hidden = true;
     if (!user) return signIn();
     if (await Blog.isAdmin()) return desk();
     main.innerHTML = `<div class="paper narrow"><h2>Almost there</h2><p>You're signed in, but this account isn't an admin yet. In Supabase's SQL editor, run:</p>
@@ -86,6 +86,7 @@
         <div class="paper" id="share" hidden></div>
         ${VIDEO_FORM}
         <div class="paper mod" id="mod" hidden><h2>Recent comments</h2><ul id="mlist"></ul></div>
+        <div class="paper" id="notify" hidden></div>
       </section></div>`;
     $("#new").addEventListener("click", () => { load(null); $("#title").focus(); });
     $("#title").addEventListener("input", () => { if (!$("#slug").dataset.touched) $("#slug").value = slugify($("#title").value); keep(); });
@@ -104,7 +105,7 @@
     const want = new URLSearchParams(location.search);
     load(want.has("new") ? null : posts.find(p => p.slug === want.get("edit")) || null);
     if (want.has("video")) loadVideo(null);
-    if (Blog.live) loadComments();
+    if (Blog.live) { loadComments(); $("#tonotify").hidden = false; await Notify.panel($("#notify")); if (location.hash === "#notify") $("#notify").scrollIntoView(); }
   }
   let prevT;
   const say = t => { $("#emsg").textContent = t; };

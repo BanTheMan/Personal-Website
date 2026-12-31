@@ -6,6 +6,11 @@
 <meta name="robots" content="noindex">
 <title>Writing desk · Brandon's Nook</title>
 <meta name="claude:search" content="The private writing desk of a pixel-art personal website: write blog posts and add YouTube videos to the homepage TV, with a formatting toolbar and live preview, publish in one click, copy a post for reposting on other sites, link those copies back, and moderate comments.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Nook">
+<meta name="theme-color" content="#6e4426">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Lora:ital,wght@0,400;0,600;1,400&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
@@ -80,6 +85,10 @@ details.opts summary { font: 20px var(--vt); min-height: 32px; cursor: pointer; 
 .mod ul { list-style: none; padding: 0; margin: 0; }
 .mod p { margin: 4px 0 0; font: 15.5px/1.5 var(--read); white-space: pre-wrap; overflow-wrap: anywhere; }
 .mod .hidden p { opacity: .5; text-decoration: line-through; }
+#notify p, #notify li { font: 16px/1.6 var(--read); }
+#notify .msg { font: 20px var(--vt); }
+.kinds label { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; cursor: pointer; }
+.kinds input { width: 22px; height: 22px; accent-color: var(--teal); }
 code.id { font-size: 14px; background: var(--paper-2); padding: 2px 6px; overflow-wrap: anywhere; }
 @media (max-width: 1000px) {
   .layout, .panes { grid-template-columns: minmax(0, 1fr); }
@@ -95,6 +104,7 @@ code.id { font-size: 14px; background: var(--paper-2); padding: 2px 6px; overflo
   <h1>Writing desk</h1>
   <a href="index.html">Home</a>
   <a href="blog.html">Blog</a>
+  <a href="#notify" id="tonotify" hidden>Notifications</a>
   <button type="button" id="signout" hidden>Sign out</button>
 </header>
 <main id="main"></main>
@@ -103,6 +113,7 @@ code.id { font-size: 14px; background: var(--paper-2); padding: 2px 6px; overflo
 <script src="https://cdn.jsdelivr.net/npm/marked@18.3.0/lib/marked.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script src="assets/blogcore.js"></script>
+<script src="assets/notify.js"></script>
 <script src="assets/write.js"></script>
 </body>
 </html>
