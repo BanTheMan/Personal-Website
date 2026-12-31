@@ -7,7 +7,7 @@ A homey corner of the internet for sharing what I'm building, studying and testi
 - **blog.html**: every post, with search and topics (`blog.html?q=…`, `blog.html?topic=…`). `blog.html?p=post-name` opens one post, with its reactions, comments and links to its copies on other sites.
 - **write.html**: your writing desk: write and publish posts, put YouTube videos on the TV, repost, moderate comments. Linked in the homepage footer.
 
-It's plain HTML, CSS and JavaScript with no build step, so it runs on GitHub Pages or straight from your disk.
+It's plain HTML, CSS and JavaScript with no build step, so it runs on GitHub Pages or straight from your disk. You can add it to your phone's Home Screen like an app.
 
 ## Editing content
 
@@ -70,7 +70,23 @@ Until this is done, the site shows sample posts, and anything published, reacted
 
 Supabase pauses free projects after about a week with very little activity, and emails you first. Posts and videos won't load while it's paused. Resume it from the dashboard; nothing is lost.
 
-**What visitors can and can't do** (enforced by the database, and tested):
+### 3. Put it on your phone, with notifications
+
+**The icon.** On an iPhone, open the site in Safari, tap **Share**, then **Add to Home Screen**. If you see **Open as Web App**, leave it on. This works as soon as step 1 is done. The icon is `assets/icons/`, and the name comes from `manifest.webmanifest`.
+
+**Notifications** for new comments, reactions and Ko-fi tips need step 2 first, then:
+
+1. If you ran `schema.sql` before it had a "PHONE NOTIFICATIONS" part, run that part now, down to the end of the file.
+2. In Supabase, open [Edge Functions](https://supabase.com/dashboard/project/_/functions), click **Deploy a new function**, then **Via Editor**. Name it exactly `notify`, replace the sample code with all of [`supabase/functions/notify/index.ts`](supabase/functions/notify/index.ts), and deploy.
+3. In that function's settings, turn **off** "Verify JWT with legacy secret" and save. Ko-fi can't sign in, so the function checks callers itself. Updating the function later can turn this back on, so check it again if you do.
+4. On your phone, open the site **from the Home Screen icon**, go to **Writing desk** at the bottom of the page and sign in. Tap **Notifications**, **Turn on notifications**, then **Send a test**. (The app has its own sign-in, separate from Safari's. You only do it once.)
+5. For tips, set `kofi` in `assets/content.js` to your page, then follow the Ko-fi steps in the same panel.
+
+Turn each kind on or off per device in that panel. Your own comments and reactions don't notify you while you're signed in. After 5 comments in a minute, or a second reaction on a post within 10 minutes, the rest are saved without a notification.
+
+### What visitors can and can't do
+
+Enforced by the database, and tested:
 
 - They can read published posts and videos, comment on posts, and leave each reaction once per browser.
 - They can't see drafts, edit or delete anything, add videos, upload pictures, or make themselves admin.
