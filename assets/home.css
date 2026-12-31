@@ -25,6 +25,7 @@ h2 { font: 700 28px/1.15 var(--sign); }
 .cabinet { padding: clamp(12px, 2.2vw, 26px); background: #6e4426; border: var(--px) solid #2b1d14; box-shadow: inset 0 6px 0 #9a6537, inset 0 -10px 0 #4a2c18; }
 .screen { position: relative; padding: clamp(6px, 1vw, 12px); background: #17110d; border: var(--px) solid #2b1d14; border-radius: 26px; }
 .screen img, .screen iframe { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 16px; object-fit: cover; background: #000; }
+.screen:empty { aspect-ratio: 16 / 10; }   /* holds its place while the videos load */
 .screen img.art { image-rendering: pixelated; }
 .play { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 22px; background: #fff8ea; color: #2b1d14; border: var(--px) solid #2b1d14; font-size: 19px; white-space: nowrap; }
 button.play { cursor: pointer; }
@@ -49,7 +50,8 @@ button.play:hover { background: var(--brass); }
 .card h2 { margin: 4px 0 8px; font: 400 25px/1.2 var(--pix); }
 .card .text { font: 16px/1.6 var(--read); margin-bottom: 14px; }
 .card .acts { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.card .acts > * { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 44px; text-decoration: underline; cursor: pointer; }
+.card .acts + .kicker { margin-top: 10px; }
+.card .acts > * { text-align: left; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 44px; text-decoration: underline; cursor: pointer; }
 .ledge { height: 74px; padding: 0 max(4vw, 16px); border-top: 6px solid var(--wain-l); border-bottom: 6px solid #4a2c18; }
 .ledge .wrap { height: 40px; display: flex; justify-content: flex-end; align-items: flex-end; gap: 40px; }
 

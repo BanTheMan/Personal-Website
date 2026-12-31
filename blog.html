@@ -123,7 +123,7 @@ main.wide { max-width: 1160px; }
     const posts = await Blog.listPosts(), at = posts.findIndex(p => p.slug === slug), post = posts[at];
     if (!post) { main.innerHTML = `<div class="paper"><h1>This note fell off the board</h1><p>There's no post called “${esc(slug)}”. <a href="blog.html">See every post</a>.</p></div>`; return; }
     document.title = post.title + " · Brandon's Nook";
-    const video = (window.NOOK.videos || []).find(v => v.post === slug && v.youtube);
+    const video = post.video && !post.body_md.includes(post.video.youtube) ? post.video : null;   // not twice if it's already in the text
     const newer = posts[at - 1], older = posts[at + 1], step = (p, label) => p ? `<a href="?p=${encodeURIComponent(p.slug)}"><span>${label}</span>${esc(p.title)}</a>` : "";
     const canon = document.createElement("link"); canon.rel = "canonical"; canon.href = Blog.postUrl(slug); document.head.append(canon);
     main.innerHTML = `${demoNote}<article class="paper">

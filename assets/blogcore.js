@@ -7,8 +7,9 @@
    ========================================================================== */
 window.Blog = (function () {
   const cfg = window.NOOK_CONFIG || {};
-  const live = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient);
-  const db = live ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
+  const url = (cfg.supabaseUrl || "").trim().replace(/\/+(rest\/v1\/*)?$/, ""), key = (cfg.supabaseKey || cfg.supabaseAnonKey || "").trim();
+  const live = !!(url && key && window.supabase && window.supabase.createClient);
+  const db = live ? window.supabase.createClient(url, key) : null;
   const REACTIONS = ["👍", "❤️", "🤯", "💡", "🐜"];
   const COLORS = { yellow: "#ffe98a", pink: "#ffc4d6", blue: "#bfe3ff", green: "#c9f0b8", orange: "#ffd29a" };
 
@@ -71,7 +72,7 @@ window.Blog = (function () {
   // One post as a sticky note (homepage and blog page).
   const TILT = [-1.5, 1.2, -0.8, 1, -1.2, 0.7];
   function note(p, i) {
-    const n = p.comment_count || 0, filmed = (N.videos || []).some(v => v.post === p.slug && v.youtube);
+    const n = p.comment_count || 0, filmed = !!p.video;
     const also = reposts(p).map(r => r.site || siteName(r.url));
     return `<a class="note" href="blog.html?p=${encodeURIComponent(p.slug)}" style="--nc:${COLORS[p.note_color] || COLORS.yellow};--r:${TILT[i % TILT.length]}deg">
       <b>${esc(p.title)}</b><span class="ex">${esc(excerpt(p.body_md))}</span>
@@ -85,12 +86,66 @@ window.Blog = (function () {
   const DEMO = "nook-demo-posts";
   const demoAll = () => store.get(DEMO, null) || (N.demoPosts || []).map(p => ({ id: p.slug, slug: p.slug, title: p.title, note_color: p.color || "yellow", body_md: p.body, topics: p.topics || [], reposts: p.reposts || [], published: true, created_at: p.date, published_at: p.date }));
 
+  // Each post also gets `video`: the one on the TV that goes with it, if any.
   async function listPosts() {
+    const [posts, videos] = await Promise.all([publishedPosts(), listVideos()]);
+    return posts.map(p => ({ ...p, video: videos.find(v => v.post === p.slug && v.youtube) }));
+  }
+  async function publishedPosts() {
     if (!live) return demoAll().filter(p => p.published).map(p => ({ ...tidy(p), comment_count: store.get("nook-demo-c-" + p.id, []).length })).sort(byDate);
     const { data, error } = await db.from("posts").select("id,slug,title,note_color,body_md,topics,reposts,created_at,published_at,comments(count)").eq("published", true);
     if (error) throw error;
     return data.map(p => ({ ...tidy(p), comment_count: p.comments && p.comments[0] ? p.comments[0].count : 0 })).sort(byDate);
   }
+
+  /* ---------- Videos on the TV ---------- */
+  // Your published videos, newest first, then the ones written in content.js. A published
+  // video takes over a "Not filmed yet" entry on its channel and keeps that entry's links.
+  const DEMOV = "nook-demo-videos";
+  let videoList;
+  const listVideos = () => videoList || (videoList = loadVideos());
+  async function loadVideos() {
+    const base = N.videos || [], same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    let rows = [];
+    try { rows = (await allVideos()).filter(v => v.published); } catch (err) { console.error("Couldn't load the videos:", err); }
+    const mine = rows.map(v => {
+      const plan = base.find(b => !b.youtube && same(b.channel || b.title, v.channel)) || {};
+      return { channel: plan.channel || v.channel, title: v.title, text: v.about || plan.text || "", youtube: v.youtube, post: v.post || plan.post, notebook: plan.notebook, folder: plan.folder };
+    });
+    return [...mine, ...base.filter(b => b.youtube ? !mine.some(v => v.youtube === b.youtube) : !mine.some(v => same(v.channel, b.channel || b.title)))];
+  }
+  async function allVideos() {         // drafts too, when you're signed in
+    let rows;
+    if (live) {
+      const { data, error } = await db.from("videos").select("*,posts(slug,published)");
+      if (error) throw error;
+      rows = data;
+    } else rows = store.get(DEMOV, []).map(v => ({ ...v, posts: demoAll().find(p => p.id === v.post_id) }));
+    return rows.map(v => ({ ...v, post: v.posts && v.posts.published ? v.posts.slug : "", date: v.published_at || v.created_at })).sort(byDate);
+  }
+  async function saveVideo(id, row) {  // id is null for a new video
+    videoList = null;
+    const twice = () => new Error("That video is already on your list.");
+    if (!live) {
+      const all = store.get(DEMOV, []);
+      if (all.some(v => v.youtube === row.youtube && v.id !== id)) throw twice();
+      const old = all.find(v => v.id === id), v = old ? Object.assign(old, row) : { id: "local-" + Date.now(), created_at: new Date().toISOString(), published_at: null, ...row };
+      if (!old) all.push(v);
+      try { localStorage.setItem(DEMOV, JSON.stringify(all)); } catch (e) { throw new Error("This browser wouldn't store the video."); }
+      return v;
+    }
+    const q = id ? db.from("videos").update(row).eq("id", id) : db.from("videos").insert(row);
+    const { data, error } = await q.select().single();
+    if (error) throw error.code === "23505" ? twice() : error;
+    return data;
+  }
+  async function deleteVideo(id) {
+    videoList = null;
+    if (!live) { store.set(DEMOV, store.get(DEMOV, []).filter(v => v.id !== id)); return; }
+    const { error } = await db.from("videos").delete().eq("id", id);
+    if (error) throw error;
+  }
+
   // Topics in use, most used first.
   function topics(posts) {
     const n = {}; posts.forEach(p => p.topics.forEach(t => n[t] = (n[t] || 0) + 1));
@@ -188,5 +243,5 @@ window.Blog = (function () {
   const fmtDate = d => { const t = new Date(String(d).length === 10 ? d + "T12:00:00" : d); return isNaN(t) ? "" : t.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
 
   return { live, db, REACTIONS, COLORS, esc, httpUrl, youtubeId, player, render, excerpt, minutes, postUrl, siteName, reposts, alsoOn, note, topics,
-    listPosts, isAdmin, allPosts, savePost, deletePost, uploadImage, reactionCounts, react, mine, comments, addComment, fmtDate, store };
+    listPosts, listVideos, allVideos, saveVideo, deleteVideo, isAdmin, allPosts, savePost, deletePost, uploadImage, reactionCounts, react, mine, comments, addComment, fmtDate, store };
 })();

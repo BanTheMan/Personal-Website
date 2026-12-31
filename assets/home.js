@@ -11,33 +11,36 @@
   $("#hello").textContent = N.hello.title;
   $("#intro").textContent = N.hello.intro;
 
-  /* ---------- The TV ---------- */
-  const videos = N.videos || [], channels = videos.slice(0, 6);
+  /* ---------- The TV: one button per channel, newest video first ---------- */
   const PLAY = `<svg width="16" height="20" viewBox="0 0 4 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h1v1h1v1h-1v1h-1v1h-1z" fill="#b8503a"/></svg>`;
-  function tune(i) {
-    const v = videos[i];
-    const thumb = v.youtube ? `https://i.ytimg.com/vi/${encodeURIComponent(v.youtube)}/hqdefault.jpg` : "";
-    $("#screen").innerHTML = `<img ${v.art ? `class="art" ` : ""}src="${esc(v.art || thumb || "assets/tv/cluster.png")}" alt="${esc(v.alt || "")}">`
-      + (v.youtube ? `<button type="button" class="play">${PLAY}Play video</button>` : `<span class="play">Not filmed yet</span>`);
-    const play = $("#screen button");
-    // The YouTube player only loads once someone presses play.
-    if (play) play.addEventListener("click", () => { $("#screen").innerHTML = Blog.player(v.youtube, v.title, true); $("#screen iframe").focus(); });
+  Blog.listVideos().then(videos => {
+    const name = v => v.channel || v.title, channels = [...new Set(videos.map(name))];
+    if (!videos.length) { $(".tv").hidden = true; $("#now").hidden = true; return; }
+    function tune(v) {
+      const thumb = v.youtube ? `https://i.ytimg.com/vi/${encodeURIComponent(v.youtube)}/hqdefault.jpg` : "";
+      $("#screen").innerHTML = `<img ${v.art ? `class="art" ` : ""}src="${esc(v.art || thumb || "assets/tv/cluster.png")}" alt="${esc(v.alt || "")}">`
+        + (v.youtube ? `<button type="button" class="play">${PLAY}Play video</button>` : `<span class="play">Not filmed yet</span>`);
+      const play = $("#screen button");
+      // The YouTube player only loads once someone presses play.
+      if (play) play.addEventListener("click", () => { $("#screen").innerHTML = Blog.player(v.youtube, v.title, true); $("#screen iframe").focus(); });
 
-    const nb = N.notebooks.findIndex(n => n.title === v.notebook), fo = N.folders.findIndex(f => f.title === v.folder);
-    $("#now").innerHTML = `<p class="kicker">${v.youtube ? "On screen now" : "Coming up"}</p><h2>${esc(v.title)}</h2><p class="text">${esc(v.text)}</p>
-      <div class="acts">${v.post ? `<a href="blog.html?p=${encodeURIComponent(v.post)}">Read the post</a>` : ""}
-        ${nb >= 0 ? `<button type="button" data-nb="${nb}">Open the notebook</button>` : ""}
-        ${fo >= 0 ? `<button type="button" data-fo="${fo}">Open the research folder</button>` : ""}
-        ${v.youtube ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.youtube)}" target="_blank" rel="noopener">Watch on YouTube</a>` : ""}</div>`;
-    document.querySelectorAll("#channels button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-  }
-  if (videos.length) {
-    if (channels.length > 1) {
-      $("#channels").innerHTML = `<span aria-hidden="true">Change the channel</span>` + channels.map((v, i) => `<button type="button" data-i="${i}">${esc(v.channel || v.title)}</button>`).join("");
-      $("#channels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) tune(+b.dataset.i); });
+      const nb = N.notebooks.findIndex(n => n.title === v.notebook), fo = N.folders.findIndex(f => f.title === v.folder);
+      const others = videos.filter(o => o !== v && name(o) === name(v));
+      $("#now").innerHTML = `<p class="kicker">${v.youtube ? "On screen now" : "Coming up"}</p><h2>${esc(v.title)}</h2><p class="text">${esc(v.text)}</p>
+        <div class="acts">${v.post ? `<a href="blog.html?p=${encodeURIComponent(v.post)}">Read the post</a>` : ""}
+          ${nb >= 0 ? `<button type="button" data-nb="${nb}">Open the notebook</button>` : ""}
+          ${fo >= 0 ? `<button type="button" data-fo="${fo}">Open the research folder</button>` : ""}
+          ${v.youtube ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.youtube)}" target="_blank" rel="noopener">Watch on YouTube</a>` : ""}</div>
+        ${others.length ? `<p class="kicker">Also on this channel</p><div class="acts">${others.map(o => `<button type="button" data-v="${videos.indexOf(o)}">${esc(o.title)}</button>`).join("")}</div>` : ""}`;
+      document.querySelectorAll("#channels button").forEach(b => b.setAttribute("aria-pressed", String(channels[b.dataset.i] === name(v))));
     }
-    tune(0);
-  } else { $(".tv").hidden = true; $("#now").hidden = true; }
+    if (channels.length > 1) {
+      $("#channels").innerHTML = `<span aria-hidden="true">Change the channel</span>` + channels.map((c, i) => `<button type="button" data-i="${i}">${esc(c)}</button>`).join("");
+      $("#channels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) tune(videos.find(v => name(v) === channels[b.dataset.i])); });
+    }
+    $("#now").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) tune(videos[b.dataset.v]); });
+    tune(videos[0]);
+  });
 
   /* ---------- The blog: newest post by the greeting, six on the board ---------- */
   Blog.listPosts().then(posts => {
