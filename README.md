@@ -82,7 +82,7 @@ Supabase pauses free projects after about a week with very little activity, and 
 4. On your phone, open the site **from the Home Screen icon**, go to **Writing desk** at the bottom of the page and sign in. Tap **Notifications**, **Turn on notifications**, then **Send a test**. (The app has its own sign-in, separate from Safari's. You only do it once.)
 5. For tips, set `kofi` in `assets/content.js` to your page, then follow the Ko-fi steps in the same panel.
 
-Turn each kind on or off per device in that panel. Your own comments and reactions don't notify you while you're signed in. After 5 comments in a minute, or a second reaction on a post within 10 minutes, the rest are saved without a notification.
+Turn each kind on or off per device in that panel. Your own comments and reactions don't notify you while you're signed in. After 5 comments in a minute, a second reaction on a post within 10 minutes, or 10 reactions across the blog in that time, the rest are saved without a notification.
 
 ### What visitors can and can't do
 

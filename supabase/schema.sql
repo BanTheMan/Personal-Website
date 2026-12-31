@@ -202,18 +202,20 @@ declare s public.notify_settings;
 begin
   select * into s from public.notify_settings where id = 1;
   if s.url is null then return; end if;
-  perform net.http_post(url := s.url, body := message, timeout_milliseconds := 10000,
+  perform net.http_post(url := s.url, body := message, timeout_milliseconds := 30000,
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-notify-secret', s.secret));
 exception when others then
   raise warning 'Notification not sent: %', sqlerrm;
 end $$;
 
 -- Your own comments and reactions stay quiet. So does a flood: after 5 comments in a
--- minute, or a second reaction on the same post within 10 minutes, the rest are only saved.
+-- minute, a second reaction on the same post within 10 minutes, or 10 reactions across the
+-- blog in that time, the rest are only saved. The lock makes simultaneous ones count each other.
 create or replace function public.notify_comment() returns trigger
   language plpgsql security definer set search_path = ''
 as $$
 begin
+  perform pg_advisory_xact_lock(hashtext('notify_owner'));
   if public.is_admin() or (select count(*) from public.comments where created_at > now() - interval '1 minute') > 5 then return null; end if;
   perform public.notify_owner(jsonb_build_object('kind', 'comment', 'name', new.name, 'body', new.body, 'title', p.title, 'slug', p.slug))
     from public.posts p where p.id = new.post_id;
@@ -223,7 +225,10 @@ create or replace function public.notify_reaction() returns trigger
   language plpgsql security definer set search_path = ''
 as $$
 begin
-  if public.is_admin() or (select count(*) from public.reactions where post_id = new.post_id and created_at > now() - interval '10 minutes') > 1 then return null; end if;
+  perform pg_advisory_xact_lock(hashtext('notify_owner'));
+  if public.is_admin() or exists (
+    select 1 from public.reactions where created_at > now() - interval '10 minutes'
+    having count(*) > 10 or count(*) filter (where post_id = new.post_id) > 1) then return null; end if;
   perform public.notify_owner(jsonb_build_object('kind', 'reaction', 'emoji', new.emoji, 'title', p.title, 'slug', p.slug))
     from public.posts p where p.id = new.post_id;
   return null;

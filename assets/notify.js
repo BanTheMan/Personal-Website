@@ -23,7 +23,7 @@ window.Notify = (function () {
       <ol><li>In Safari, open the site's <a href="index.html">homepage</a>.</li><li>Tap Share, then Add to Home Screen. If you see Open as Web App, leave it on.</li><li>Open the new icon, tap Writing desk at the bottom of the page, and sign in.</li><li>Come back to this panel there.</li></ol>`);
     if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) return paint(`<p>This browser can't receive notifications.</p>`);
     paint(`<p>Checking…</p>`);
-    try { const r = await fetch(address); if (!r.ok) throw new Error("notify answered " + r.status); key = (await r.json()).publicKey; if (!key) throw new Error("notify sent no key"); }
+    try { const r = await fetch(address, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error("notify answered " + r.status); key = (await r.json()).publicKey; if (!key) throw new Error("notify sent no key"); }
     catch (err) {
       console.error(err);
       paint(`<p>The site can't reach its <b>notify</b> function in Supabase. Check that it's deployed under exactly that name, that <b>Verify JWT with legacy secret</b> is off in its settings, and that you ran the “PHONE NOTIFICATIONS” part of schema.sql. README.md has the steps.</p>`);
@@ -53,8 +53,10 @@ window.Notify = (function () {
     click("#ntest", async () => { check(await db.rpc("notify_test")); say("Sent. It should arrive within a minute."); });
     click("#ncopy", async () => { await navigator.clipboard.writeText(address); say("Copied."); });
     box.querySelectorAll("[data-kind]").forEach(i => i.addEventListener("change", async () => {
+      i.disabled = true;                                 // one save at a time, so the last choice wins
       try { check(await db.from("push_devices").update({ [i.dataset.kind]: i.checked }).eq("endpoint", sub.endpoint)); prefs[i.dataset.kind] = i.checked; say("Saved."); }
       catch (err) { console.error(err); i.checked = !i.checked; say("Not saved: " + err.message); }
+      i.disabled = false;
     }));
     box.querySelector("#nkofi").addEventListener("submit", async e => {
       e.preventDefault();

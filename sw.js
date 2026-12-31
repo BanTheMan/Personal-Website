@@ -4,6 +4,7 @@
    you open the notifications panel. It has to stay in the site's top folder.
    Messages come from supabase/functions/notify.
    ========================================================================== */
+self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));   // so a tap can reuse the page that's already open
 self.addEventListener("push", e => {
   let n = {};
   try { n = e.data.json().notification || {}; } catch (err) {}

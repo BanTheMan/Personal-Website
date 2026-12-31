@@ -37,7 +37,7 @@ function same(a: string, b: string) {
 async function db(path: string, method = "GET", body?: unknown) {
   const headers: Record<string, string> = { apikey: KEY, "Content-Type": "application/json", Prefer: "return=representation" };
   if (KEY.startsWith("ey")) headers.Authorization = "Bearer " + KEY;      // only the older style of key goes here too
-  const r = await fetch(`${HOME}/rest/v1/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const r = await fetch(`${HOME}/rest/v1/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`Database said ${r.status}: ${await r.text()}`);
   return await r.json();
 }
@@ -93,12 +93,14 @@ async function send(d: Device, note: Note, vapid: JsonWebKey) {
   // This shape is Apple's "declarative" format: newer iPhones show it by themselves,
   // and sw.js reads the same thing everywhere else.
   const notification = { title: note.title, body: note.body, navigate: new URL(note.page, d.site).href, ...(note.tag ? { tag: note.tag } : {}) };
-  const r = await fetch(d.endpoint, {
+  const post = async () => fetch(d.endpoint, {
     method: "POST",
     headers: { Authorization: await pass(d.endpoint, d.site, vapid), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "259200", Urgency: "high" },
     body: await encrypt(JSON.stringify({ web_push: 8030, notification }), d.p256dh, d.auth),
     signal: AbortSignal.timeout(10000),
   });
+  let r = await post();
+  if (r.status === 429 || r.status >= 500) { await r.body?.cancel(); await new Promise((ok) => setTimeout(ok, 2000)); r = await post(); }   // busy: one more try
   if (r.status === 404 || r.status === 410) { await db("push_devices?endpoint=eq." + encodeURIComponent(d.endpoint), "DELETE"); return; }   // turned off on that phone
   if (!r.ok) throw new Error(`${new URL(d.endpoint).host} said ${r.status}: ${await r.text()}`);
   await r.body?.cancel();
@@ -151,8 +153,8 @@ export async function handle(req: Request): Promise<Response> {
     const results = await Promise.allSettled(devices.map((d) => send(d, note!, s.vapid!)));
     const failed = results.filter((r) => r.status === "rejected");
     failed.forEach((f) => console.error("Not sent:", (f as PromiseRejectedResult).reason));
-    // An error status makes Ko-fi try again later.
-    return say(failed.length ? 502 : 200, { sent: devices.length - failed.length, failed: failed.length });
+    // An error status makes Ko-fi try again later. Only when no device got it, so none hears twice.
+    return say(failed.length && failed.length === devices.length ? 502 : 200, { sent: devices.length - failed.length, failed: failed.length });
   } catch (err) {
     console.error(err);
     return say(500, { error: "Something went wrong. The function's logs in Supabase say what." });
