@@ -25,6 +25,9 @@ window.NOOK = {
   // repost something, so it has to be the address visitors use.
   siteUrl: "https://bantheman.github.io/Personal-Website/",
 
+  // Where the site's code lives. The writing desk links there to make link previews right away.
+  repo: "https://github.com/BanTheMan/Personal-Website",
+
   /* ------------------------------------------------------------------------
      SITES YOU REPOST ON: each one gets a row at the writing desk (write.html)
      after you publish. Add, remove or reorder freely.
@@ -53,8 +56,10 @@ window.NOOK = {
     intro: "I'm Brandon. I study computer science and math at Mizzou, and I film and write up the experiments as they happen, including the parts that don't work."
   },
 
-  /* THE TV: one channel per video, newest first. The first one is on screen
-     when the page opens, and the first six get a channel button.
+  /* THE TV. The easy way to add a video is the writing desk (write.html): paste
+     its YouTube link, pick a channel, publish. Those come first on the TV, and
+     take over a "Not filmed yet" entry below when they use the same channel.
+     Entries here are plans and extras:
      youtube:  the video's id, the part after "watch?v=". While it's empty the
                TV says "Not filmed yet" and points to the notebook instead.
      channel:  a short name for the button

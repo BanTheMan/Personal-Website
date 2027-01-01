@@ -117,3 +117,15 @@ dialog.sheet::backdrop { background: rgba(30, 18, 10, .55); }
 .topics a:hover, .topics button:hover, .topics [aria-pressed="true"] { background: #d9a441; }
 .yt iframe, .player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
 .yt { margin: 1.2em 0; }
+
+/* ---------- Math and code in posts (blog page and the writing desk's preview) ---------- */
+.math.big { display: block; overflow-x: auto; overflow-y: hidden; padding: 4px 0; text-align: center; }
+.hljs-comment, .hljs-quote { color: #b59f86; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type { color: #ffb08a; }
+.hljs-string, .hljs-regexp, .hljs-addition { color: #c5dd95; }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: #f3c969; }
+.hljs-title, .hljs-section, .hljs-name { color: #9fd3ea; }
+.hljs-built_in, .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable, .hljs-meta { color: #e6b7dd; }
+.hljs-deletion { color: #ff9c8a; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }

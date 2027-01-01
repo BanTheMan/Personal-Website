@@ -1,0 +1,43 @@
+# Gives every published post its own link preview (see scripts/previews.mjs).
+# Looks for new or changed posts every 15 minutes, and only commits when there are some.
+# To run it right away: Actions → Link previews → Run workflow.
+name: Link previews
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  push:
+    branches: [main]
+    paths: [blog.html, assets/blogcore.js, assets/config.js, assets/content.js, scripts/previews.mjs, .github/workflows/previews.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: link-previews
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: node scripts/previews.mjs
+      - name: Publish what changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub Pages doesn't rebuild by itself after a commit made by a workflow, so ask for it.
+          rebuild() { for i in 1 2 3 4; do gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" && return; sleep 20; done; return 1; }
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            # Pressing Run workflow always rebuilds, in case an earlier rebuild didn't go through.
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then rebuild; fi
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Update link previews"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          rebuild

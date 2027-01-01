@@ -5,6 +5,7 @@
    ========================================================================== */
 {
   const N = window.NOOK, esc = Blog.esc;
+  Blog.count("room");
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const motion = matchMedia("(prefers-reduced-motion: reduce)");

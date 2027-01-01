@@ -7,8 +7,9 @@
    ========================================================================== */
 window.Blog = (function () {
   const cfg = window.NOOK_CONFIG || {};
-  const live = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient);
-  const db = live ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
+  const url = (cfg.supabaseUrl || "").trim().replace(/\/+(rest\/v1\/*)?$/, ""), key = (cfg.supabaseKey || cfg.supabaseAnonKey || "").trim();
+  const live = !!(url && key && window.supabase && window.supabase.createClient);
+  const db = live ? window.supabase.createClient(url, key) : null;
   const REACTIONS = ["👍", "❤️", "🤯", "💡", "🐜"];
   const COLORS = { yellow: "#ffe98a", pink: "#ffc4d6", blue: "#bfe3ff", green: "#c9f0b8", orange: "#ffd29a" };
 
@@ -29,6 +30,69 @@ window.Blog = (function () {
   /* ---------- YouTube ---------- */
   const youtubeId = u => { const m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/.exec(String(u).trim()); return m ? m[1] : ""; };
   const player = (id, title, autoplay) => `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}${autoplay ? "?autoplay=1" : ""}" title="${esc(title || "Video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>`;
+
+  /* ---------- Math and code in posts ---------- */
+  // $x^2$ in a sentence, $$…$$ for an equation of its own. Prices like "$5 to $10" stay text:
+  // no space just inside the dollar signs, and no digit right after the closing one.
+  const MATH_LINE = /^\$\$((?:(?!\n[ \t]*\n)[^$])+)\$\$/, MATH_WORD = /^\$(?![\s$])((?:\\[^\n]|[^\\$\n])*(?:\\[^\n]|[^\\$\s]))\$(?!\d)/;
+  const mathHtml = (tex, big) => `<span class="math${big ? " big" : ""}">${esc(big ? `$$${tex}$$` : `$${tex}$`)}</span>`;
+  if (window.marked) window.marked.use({ extensions: [
+    { name: "mathBlock", level: "block",
+      start(src) { const m = /(?:^|\n)\$\$/.exec(src); return m ? m.index + m[0].length - 2 : undefined; },
+      tokenizer(src) { const m = MATH_LINE.exec(src), end = m && /^[ \t]*(?:\n+|$)/.exec(src.slice(m[0].length)); if (end) return { type: "mathBlock", raw: m[0] + end[0], tex: m[1] }; },
+      renderer: t => `<p>${mathHtml(t.tex, true)}</p>\n` },
+    { name: "math", level: "inline",
+      start(src) { const i = src.indexOf("$"); return i < 0 ? undefined : i; },
+      tokenizer(src) { const b = MATH_LINE.exec(src), m = b || MATH_WORD.exec(src); if (m) return { type: "math", raw: m[0], tex: m[1], big: !!b }; },
+      renderer: t => mathHtml(t.tex, t.big) }
+  ] });
+  // Rewrites the math in a post's Markdown, leaving code alone (for sites with their own math format).
+  function mapMath(md, fn) {
+    return md.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`)/).map((part, i) => {
+      if (i % 2) return part;
+      let out = "";
+      while (part) {
+        const b = MATH_LINE.exec(part), m = b || MATH_WORD.exec(part);
+        if (m) { out += fn(m[1].trim(), !!b); part = part.slice(m[0].length); continue; }
+        const skip = part[0] === "\\" ? 2 : part.startsWith("$$") ? 2 : 1; out += part.slice(0, skip); part = part.slice(skip);
+      }
+      return out;
+    }).join("");
+  }
+  // Draws the math and colours the code inside an element that holds a rendered post. The two
+  // libraries only load when a post needs them. If one can't load, the plain text stays.
+  const CDN = "https://cdn.jsdelivr.net/npm/", loading = {};
+  const script = src => loading[src] || (loading[src] = new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = CDN + src; s.onload = ok;
+    s.onerror = () => { delete loading[src]; s.remove(); no(new Error("Couldn't load " + src)); }; document.head.append(s);
+  }));
+  function drawMath(el) {
+    el.querySelectorAll(".math:not([data-done])").forEach(m => {
+      const big = m.classList.contains("big"), n = big ? 2 : 1, tex = m.textContent.slice(n, -n);
+      m.dataset.done = "1"; window.katex.render(tex, m, { displayMode: big, throwOnError: false });
+    });
+  }
+  function drawCode(el) {
+    el.querySelectorAll('pre code[class*="language-"]:not([data-highlighted])').forEach(c => {
+      const lang = (/language-(\S+)/.exec(c.className) || [])[1];
+      if (window.hljs.getLanguage(lang)) window.hljs.highlightElement(c);
+    });
+  }
+  async function enrich(el) {
+    const jobs = [];
+    if (el.querySelector(".math")) {
+      if (window.katex) drawMath(el);
+      else {
+        if (!document.getElementById("katex-css")) { const l = document.createElement("link"); l.id = "katex-css"; l.rel = "stylesheet"; l.href = CDN + "katex@0.19.6/dist/katex.min.css"; document.head.append(l); }
+        jobs.push(script("katex@0.19.6/dist/katex.min.js").then(() => drawMath(el)));
+      }
+    }
+    if (el.querySelector('pre code[class*="language-"]')) {
+      if (window.hljs) drawCode(el);
+      else jobs.push(script("@highlightjs/cdn-assets@11.13.0/highlight.min.js").then(() => { window.hljs.registerAliases(["cuda", "hip"], { languageName: "cpp" }); drawCode(el); }));
+    }
+    (await Promise.allSettled(jobs)).forEach(j => { if (j.status === "rejected") console.error(j.reason); });
+  }
 
   /* ---------- Reading a post's text ---------- */
   // Markdown → safe HTML. Falls back to plain paragraphs if the libraries didn't load.
@@ -51,14 +115,16 @@ window.Blog = (function () {
   const plain = md => md.replace(/<[^>]+>/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").replace(/\s+/g, " ").trim();
   // The first real paragraph as plain text. Skips headings, pictures, videos and the "sample post" line.
   function excerpt(md, max = 180) {
-    const text = plain(paragraphs(md).find(p => p && !/^(#|```|!\[|[-*] |>|\*Sample post)/.test(p) && !youtubeId(p)) || "");
+    const text = plain(paragraphs(md).find(p => p && !/^(#|```|\$\$|!\[|[-*] |>|\*Sample post)/.test(p) && !youtubeId(p)) || "");
     return text.length > max ? text.slice(0, max).replace(/\s\S*$/, "") + "…" : text;
   }
   const minutes = md => Math.max(1, Math.round((md || "").split(/\s+/).length / 220));
 
   /* ---------- Where a post lives, here and elsewhere ---------- */
   const N = window.NOOK;
-  const postUrl = slug => new URL("blog.html?p=" + encodeURIComponent(slug), N.siteUrl || location.href).href;
+  // p/post-name/ is the address to share: a copy of blog.html with the post's own title and picture
+  // for link previews, made by scripts/previews.mjs. Until it exists, 404.html forwards to the post.
+  const postUrl = slug => new URL(live ? `p/${encodeURIComponent(slug)}/` : "blog.html?p=" + encodeURIComponent(slug), N.siteUrl || location.href).href;
   // "https://medium.com/@me/x" → "Medium"; a site that isn't in repostSites goes by its address.
   function siteName(url) {
     const host = new URL(url).hostname.replace(/^www\./, "");
@@ -71,7 +137,7 @@ window.Blog = (function () {
   // One post as a sticky note (homepage and blog page).
   const TILT = [-1.5, 1.2, -0.8, 1, -1.2, 0.7];
   function note(p, i) {
-    const n = p.comment_count || 0, filmed = (N.videos || []).some(v => v.post === p.slug && v.youtube);
+    const n = p.comment_count || 0, filmed = !!p.video;
     const also = reposts(p).map(r => r.site || siteName(r.url));
     return `<a class="note" href="blog.html?p=${encodeURIComponent(p.slug)}" style="--nc:${COLORS[p.note_color] || COLORS.yellow};--r:${TILT[i % TILT.length]}deg">
       <b>${esc(p.title)}</b><span class="ex">${esc(excerpt(p.body_md))}</span>
@@ -85,12 +151,66 @@ window.Blog = (function () {
   const DEMO = "nook-demo-posts";
   const demoAll = () => store.get(DEMO, null) || (N.demoPosts || []).map(p => ({ id: p.slug, slug: p.slug, title: p.title, note_color: p.color || "yellow", body_md: p.body, topics: p.topics || [], reposts: p.reposts || [], published: true, created_at: p.date, published_at: p.date }));
 
+  // Each post also gets `video`: the one on the TV that goes with it, if any.
   async function listPosts() {
+    const [posts, videos] = await Promise.all([publishedPosts(), listVideos()]);
+    return posts.map(p => ({ ...p, video: videos.find(v => v.post === p.slug && v.youtube) }));
+  }
+  async function publishedPosts() {
     if (!live) return demoAll().filter(p => p.published).map(p => ({ ...tidy(p), comment_count: store.get("nook-demo-c-" + p.id, []).length })).sort(byDate);
     const { data, error } = await db.from("posts").select("id,slug,title,note_color,body_md,topics,reposts,created_at,published_at,comments(count)").eq("published", true);
     if (error) throw error;
     return data.map(p => ({ ...tidy(p), comment_count: p.comments && p.comments[0] ? p.comments[0].count : 0 })).sort(byDate);
   }
+
+  /* ---------- Videos on the TV ---------- */
+  // Your published videos, newest first, then the ones written in content.js. A published
+  // video takes over a "Not filmed yet" entry on its channel and keeps that entry's links.
+  const DEMOV = "nook-demo-videos";
+  let videoList;
+  const listVideos = () => videoList || (videoList = loadVideos());
+  async function loadVideos() {
+    const base = N.videos || [], same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    let rows = [];
+    try { rows = (await allVideos()).filter(v => v.published); } catch (err) { console.error("Couldn't load the videos:", err); }
+    const mine = rows.map(v => {
+      const plan = base.find(b => !b.youtube && same(b.channel || b.title, v.channel)) || {};
+      return { channel: plan.channel || v.channel, title: v.title, text: v.about || plan.text || "", youtube: v.youtube, post: v.post || plan.post, notebook: plan.notebook, folder: plan.folder };
+    });
+    return [...mine, ...base.filter(b => b.youtube ? !mine.some(v => v.youtube === b.youtube) : !mine.some(v => same(v.channel, b.channel || b.title)))];
+  }
+  async function allVideos() {         // drafts too, when you're signed in
+    let rows;
+    if (live) {
+      const { data, error } = await db.from("videos").select("*,posts(slug,published)");
+      if (error) throw error;
+      rows = data;
+    } else rows = store.get(DEMOV, []).map(v => ({ ...v, posts: demoAll().find(p => p.id === v.post_id) }));
+    return rows.map(v => ({ ...v, post: v.posts && v.posts.published ? v.posts.slug : "", date: v.published_at || v.created_at })).sort(byDate);
+  }
+  async function saveVideo(id, row) {  // id is null for a new video
+    videoList = null;
+    const twice = () => new Error("That video is already on your list.");
+    if (!live) {
+      const all = store.get(DEMOV, []);
+      if (all.some(v => v.youtube === row.youtube && v.id !== id)) throw twice();
+      const old = all.find(v => v.id === id), v = old ? Object.assign(old, row) : { id: "local-" + Date.now(), created_at: new Date().toISOString(), published_at: null, ...row };
+      if (!old) all.push(v);
+      try { localStorage.setItem(DEMOV, JSON.stringify(all)); } catch (e) { throw new Error("This browser wouldn't store the video."); }
+      return v;
+    }
+    const q = id ? db.from("videos").update(row).eq("id", id) : db.from("videos").insert(row);
+    const { data, error } = await q.select().single();
+    if (error) throw error.code === "23505" ? twice() : error;
+    return data;
+  }
+  async function deleteVideo(id) {
+    videoList = null;
+    if (!live) { store.set(DEMOV, store.get(DEMOV, []).filter(v => v.id !== id)); return; }
+    const { error } = await db.from("videos").delete().eq("id", id);
+    if (error) throw error;
+  }
+
   // Topics in use, most used first.
   function topics(posts) {
     const n = {}; posts.forEach(p => p.topics.forEach(t => n[t] = (n[t] || 0) + 1));
@@ -185,8 +305,24 @@ window.Blog = (function () {
     const { error } = await db.from("comments").insert({ post_id: postId, name, body });
     if (error) throw error;
   }
+
+  /* ---------- Visitor counts ---------- */
+  // Adds one to today's total for a page, at most once a day per browser. Only the page's name is
+  // sent: no id, no cookie, nothing about the visitor. The database skips you while you're signed in.
+  function count(page) {
+    if (!live || navigator.webdriver) return;
+    const day = new Date().toISOString().slice(0, 10), old = store.get("nook-seen", null), seen = old && old.day === day ? old.pages : [];
+    const pages = ["site", page].filter(p => !seen.includes(p));
+    if (!pages.length) return;
+    store.set("nook-seen", { day, pages: [...seen, ...pages] });
+    db.rpc("count_visit", { pages }).then(({ error }) => { 
+      if (!error) return;
+      console.warn("Visit not counted:", error.message);            // so the next page view tries again
+      const now = store.get("nook-seen", null); if (now) store.set("nook-seen", { ...now, pages: now.pages.filter(p => !pages.includes(p)) });
+    });
+  }
   const fmtDate = d => { const t = new Date(String(d).length === 10 ? d + "T12:00:00" : d); return isNaN(t) ? "" : t.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
 
-  return { live, db, REACTIONS, COLORS, esc, httpUrl, youtubeId, player, render, excerpt, minutes, postUrl, siteName, reposts, alsoOn, note, topics,
-    listPosts, isAdmin, allPosts, savePost, deletePost, uploadImage, reactionCounts, react, mine, comments, addComment, fmtDate, store };
+  return { live, db, REACTIONS, COLORS, esc, httpUrl, youtubeId, player, render, enrich, mapMath, count, excerpt, minutes, postUrl, siteName, reposts, alsoOn, note, topics,
+    listPosts, listVideos, allVideos, saveVideo, deleteVideo, isAdmin, allPosts, savePost, deletePost, uploadImage, reactionCounts, react, mine, comments, addComment, fmtDate, store };
 })();
