@@ -25,6 +25,9 @@ window.NOOK = {
   // repost something, so it has to be the address visitors use.
   siteUrl: "https://bantheman.github.io/Personal-Website/",
 
+  // Where the site's code lives. The writing desk links there to make link previews right away.
+  repo: "https://github.com/BanTheMan/Personal-Website",
+
   /* ------------------------------------------------------------------------
      SITES YOU REPOST ON: each one gets a row at the writing desk (write.html)
      after you publish. Add, remove or reorder freely.

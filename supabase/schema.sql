@@ -7,7 +7,8 @@
 --   • only admins (you) can write, edit, delete posts or moderate comments
 --   • the same goes for the videos on the homepage TV
 -- Run it once on a new project. If you ran an older version of this file before,
--- run only the part from "TOPICS, REPOSTS AND PICTURES" down.
+-- run only the part from "TOPICS, REPOSTS AND PICTURES" down. Everything from there
+-- on is safe to run again.
 -- ===========================================================================
 
 -- Who counts as an admin. You add yourself after signing up (see README).
@@ -249,3 +250,49 @@ end $$;
 
 revoke execute on function public.notify_owner(jsonb), public.notify_comment(), public.notify_reaction(), public.notify_test() from public, anon, authenticated;
 grant execute on function public.notify_test() to authenticated;
+
+-- ===========================================================================
+-- VISITOR COUNTS
+-- Safe to run again. One total per page per day, and nothing about who visited.
+-- Only you can read them, at the writing desk.
+-- ===========================================================================
+create table if not exists public.visits (
+  day    date not null default current_date,
+  page   text not null,                         -- site, home, blog, room, post:<id> or video:<YouTube id>
+  total  int  not null default 0,
+  primary key (day, page)
+);
+alter table public.visits enable row level security;
+drop policy if exists "admins read visitor counts" on public.visits;
+create policy "admins read visitor counts" on public.visits
+  for select using (public.is_admin());
+revoke all on public.visits from anon, authenticated;
+grant select on public.visits to authenticated;
+
+-- The only way to add to a count. Names that aren't a real page, a published post or a
+-- published video are ignored, so nobody can fill the table with junk. So are your own visits.
+create or replace function public.count_visit(pages text[]) returns void
+  language plpgsql security definer set search_path = ''
+as $$
+begin
+  if cardinality(pages) > 4 or public.is_admin() then return; end if;
+  insert into public.visits as v (page, total)
+    select distinct p, 1 from unnest(pages) p
+    where p in ('site', 'home', 'blog', 'room')
+      or exists (select 1 from public.posts x where x.published and p = 'post:' || x.id)
+      or exists (select 1 from public.videos x where x.published and p = 'video:' || x.youtube)
+    order by p                                  -- same order every time, so two visitors can't block each other
+  on conflict (day, page) do update set total = v.total + 1;
+end $$;
+
+-- Totals for the last so many days, or for all time with 0. The policy above still applies.
+create or replace function public.visit_totals(days int) returns table (page text, total bigint)
+  language sql stable set search_path = ''
+as $$
+  select v.page, sum(v.total) from public.visits v
+  where days = 0 or v.day > current_date - days
+  group by v.page order by 2 desc, 1
+$$;
+revoke execute on function public.count_visit(text[]), public.visit_totals(int) from public, anon, authenticated;
+grant execute on function public.count_visit(text[]) to anon, authenticated;
+grant execute on function public.visit_totals(int) to authenticated;

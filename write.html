@@ -87,6 +87,16 @@ details.opts summary { font: 20px var(--vt); min-height: 32px; cursor: pointer; 
 .mod .hidden p { opacity: .5; text-decoration: line-through; }
 #notify p, #notify li { font: 16px/1.6 var(--read); }
 #notify .msg { font: 20px var(--vt); }
+.hint { font: 15px/1.5 var(--read); color: var(--ink-soft); }
+#visits h3 { font: 700 19px var(--pix); margin: 22px 0 4px; }
+#visits p { font: 16px/1.6 var(--read); margin: 6px 0; }
+#visits .hint { font-size: 15px; margin-top: 20px; }
+#visits .total { margin-top: 20px; }
+#visits .total b { font: 700 40px/1 var(--pix); }
+#visits table { width: 100%; border-collapse: collapse; }
+#visits td { padding: 8px 0; border-top: 2px dashed rgba(43, 29, 20, .2); font: 16px/1.4 var(--read); overflow-wrap: anywhere; }
+#visits td + td { width: 80px; text-align: right; font: 21px var(--vt); }
+#visits [aria-pressed="true"] { background: var(--brass); }
 .kinds label { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; cursor: pointer; }
 .kinds input { width: 22px; height: 22px; accent-color: var(--teal); }
 code.id { font-size: 14px; background: var(--paper-2); padding: 2px 6px; overflow-wrap: anywhere; }
@@ -104,6 +114,7 @@ code.id { font-size: 14px; background: var(--paper-2); padding: 2px 6px; overflo
   <h1>Writing desk</h1>
   <a href="index.html">Home</a>
   <a href="blog.html">Blog</a>
+  <a href="#visits" id="tovisits" hidden>Visitors</a>
   <a href="#notify" id="tonotify" hidden>Notifications</a>
   <button type="button" id="signout" hidden>Sign out</button>
 </header>

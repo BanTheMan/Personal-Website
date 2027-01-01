@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog · Brandon's Nook</title>
 <meta name="claude:search" content="The blog of a cozy pixel-art personal website: posts written as sticky notes, each opening to a full article on a sheet of paper with emoji reactions and visitor comments.">
+<!-- Link previews. If siteUrl in assets/content.js ever changes, change these addresses too. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brandon's Nook">
+<meta property="og:title" content="The blog · Brandon's Nook">
+<meta property="og:description" content="Write-ups from Brandon Gomes on machine learning, math and hardware, including the parts that don't work.">
+<meta property="og:url" content="https://bantheman.github.io/Personal-Website/blog.html">
+<meta property="og:image" content="https://bantheman.github.io/Personal-Website/assets/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /Link previews -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
@@ -84,7 +95,8 @@ main.wide { max-width: 1160px; }
 {
   const esc = Blog.esc, main = document.getElementById("main");
   const demoNote = Blog.live ? "" : `<p class="demo-note">Demo mode: the blog isn't connected to Supabase yet, so posts, reactions and comments only save in your own browser.</p>`;
-  const slug = new URLSearchParams(location.search).get("p");
+  // The copies in p/post-name/ name their post in a meta tag instead of the address.
+  const own = document.querySelector('meta[name="nook:post"]'), slug = own ? own.content : new URLSearchParams(location.search).get("p");
   // You, signed in: shortcuts to the writing desk.
   Blog.isAdmin().then(me => {
     if (!me) return;
@@ -94,6 +106,7 @@ main.wide { max-width: 1160px; }
 
   // No ?p= → every post, with search and topics. The address keeps up, so a search can be shared.
   async function showList() {
+    Blog.count("blog");
     const posts = await Blog.listPosts(), params = new URLSearchParams(location.search);
     let topic = params.get("topic") || "";
     main.className = "wide"; main.removeAttribute("aria-live");   // the result count announces changes instead
@@ -129,11 +142,12 @@ main.wide { max-width: 1160px; }
     if (!post) { main.innerHTML = `<div class="paper"><h1>This note fell off the board</h1><p>There's no post called “${esc(slug)}”. <a href="blog.html">See every post</a>.</p></div>`; return; }
     document.title = post.title + " · Brandon's Nook";
     const video = post.video && !post.body_md.includes(post.video.youtube) ? post.video : null;   // not twice if it's already in the text
-    const newer = posts[at - 1], older = posts[at + 1], step = (p, label) => p ? `<a href="?p=${encodeURIComponent(p.slug)}"><span>${label}</span>${esc(p.title)}</a>` : "";
-    const canon = document.createElement("link"); canon.rel = "canonical"; canon.href = Blog.postUrl(slug); document.head.append(canon);
+    const newer = posts[at - 1], older = posts[at + 1], step = (p, label) => p ? `<a href="blog.html?p=${encodeURIComponent(p.slug)}"><span>${label}</span>${esc(p.title)}</a>` : "";
+    if (!own) { const canon = document.createElement("link"); canon.rel = "canonical"; canon.href = Blog.postUrl(slug); document.head.append(canon); }
+    Blog.count("post:" + post.id);
     main.innerHTML = `${demoNote}<article class="paper">
         <h1>${esc(post.title)}</h1><p class="meta">${esc(Blog.fmtDate(post.date))} · ${Blog.minutes(post.body_md)} min read</p>
-        ${post.topics.length ? `<p class="tags">${post.topics.map(t => `<a href="?topic=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</p>` : ""}
+        ${post.topics.length ? `<p class="tags">${post.topics.map(t => `<a href="blog.html?topic=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</p>` : ""}
         ${video ? `<div class="player">${Blog.player(video.youtube, video.title)}</div>` : ""}
         <div class="prose">${Blog.render(post.body_md)}</div>
         <div class="also">${Blog.reposts(post).length ? `<span>Also posted on</span>${Blog.alsoOn(post)}` : ""}<button type="button" id="copy">Copy link</button></div>
@@ -147,6 +161,7 @@ main.wide { max-width: 1160px; }
           <div><button class="btn pxb" type="submit">Pin my comment</button></div>
           <p class="msg" id="cmsg" role="status"></p>
         </form></article><nav class="more" aria-label="More posts">${step(newer, "Newer post")}${step(older, "Older post")}</nav>`;
+    Blog.enrich(main.querySelector(".prose"));
     document.getElementById("copy").addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(Blog.postUrl(slug)); toast("Link copied"); } catch (e) { toast(Blog.postUrl(slug)); }
     });
