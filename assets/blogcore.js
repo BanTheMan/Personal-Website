@@ -48,7 +48,7 @@ window.Blog = (function () {
   ] });
   // Rewrites the math in a post's Markdown, leaving code alone (for sites with their own math format).
   function mapMath(md, fn) {
-    return md.split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((part, i) => {
+    return md.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`)/).map((part, i) => {
       if (i % 2) return part;
       let out = "";
       while (part) {
@@ -315,7 +315,11 @@ window.Blog = (function () {
     const pages = ["site", page].filter(p => !seen.includes(p));
     if (!pages.length) return;
     store.set("nook-seen", { day, pages: [...seen, ...pages] });
-    db.rpc("count_visit", { pages }).then(({ error }) => { if (error) console.warn("Visit not counted:", error.message); });
+    db.rpc("count_visit", { pages }).then(({ error }) => { 
+      if (!error) return;
+      console.warn("Visit not counted:", error.message);            // so the next page view tries again
+      const now = store.get("nook-seen", null); if (now) store.set("nook-seen", { ...now, pages: now.pages.filter(p => !pages.includes(p)) });
+    });
   }
   const fmtDate = d => { const t = new Date(String(d).length === 10 ? d + "T12:00:00" : d); return isNaN(t) ? "" : t.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
 

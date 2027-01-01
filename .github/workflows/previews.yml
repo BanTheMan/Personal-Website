@@ -26,12 +26,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # GitHub Pages doesn't rebuild by itself after a commit made by a workflow, so ask for it.
+          rebuild() { for i in 1 2 3 4; do gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" && return; sleep 20; done; return 1; }
           git add -A
-          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            # Pressing Run workflow always rebuilds, in case an earlier rebuild didn't go through.
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then rebuild; fi
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -qm "Update link previews"
           git pull -q --rebase origin main
           git push -q origin HEAD:main
-          # GitHub Pages doesn't rebuild by itself after a commit made by a workflow, so ask for it.
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          rebuild

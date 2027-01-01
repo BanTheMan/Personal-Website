@@ -53,9 +53,13 @@ if (process.argv.includes("--site")) {
 const db = (cfg.supabaseUrl || "").trim().replace(/\/+(rest\/v1\/*)?$/, ""), key = (cfg.supabaseKey || "").trim();
 if (!db || !key) { console.log("The blog isn't connected to Supabase yet (assets/config.js), so there are no posts to preview."); process.exit(); }
 async function rows(query) {
-  const r = await fetch(`${db}/rest/v1/${query}`, { headers: { apikey: key }, signal: AbortSignal.timeout(30000) });
-  if (!r.ok) throw new Error(`Supabase answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
-  return r.json();
+  // In batches, because Supabase cuts long answers short, and a post missing here would lose its preview.
+  for (let all = [], size = 500; ;) {
+    const r = await fetch(`${db}/rest/v1/${query}&limit=${size}&offset=${all.length}`, { headers: { apikey: key }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error(`Supabase answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    const some = await r.json(); all.push(...some);
+    if (some.length < size) return all;
+  }
 }
 let posts, videos;
 try {
@@ -96,6 +100,7 @@ for (const post of posts) {
   let page = swap(blog, /<title>[^<]*<\/title>/, `<base href="../../">\n<title>${esc(title)} · Brandon's Nook</title>`);
   page = swap(page, /<!-- Link previews[\s\S]*?<!-- \/Link previews -->/, `<!-- Made by scripts/previews.mjs from blog.html. Changes here get overwritten. -->
 <meta name="nook:post" content="${esc(slug)}">
+<meta name="nook:updated" content="${esc(post.updated_at)}">
 <link rel="canonical" href="${esc(url)}">
 <meta name="description" content="${esc(about)}">
 <meta name="author" content="${esc(N.owner)}">

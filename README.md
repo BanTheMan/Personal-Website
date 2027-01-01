@@ -49,7 +49,7 @@ Open `write.html`. Until the blog is connected it runs in practice mode: everyth
 
 **Link previews.** The address to share is `…/p/post-name/`. It opens the same post, but carries its title, summary and a picture for LinkedIn, chat apps and search engines. GitHub makes it for you within about half an hour of publishing, and the writing desk says when it's ready. To hurry it: **Actions → Link previews → Run workflow**. The link works before then too; it just previews as the blog in general. The `p/` folder and `sitemap.xml` are made by `scripts/previews.mjs`, so don't edit them by hand. GitHub switches scheduled jobs off after 60 days without any activity in the repository; if previews stop, turn the job back on from the same Actions page.
 
-**Visitors.** The writing desk shows how many visits the site, each page and each post got, and how often videos were played on the TV. Each browser counts once a day per page. Nothing about the visitor is stored, and you aren't counted where you're signed in.
+**Visitors.** The writing desk shows how many visits the site, each page and each post got, and how often videos were played on the TV. Each browser counts once a day per page. Nothing about the visitor is stored, and you aren't counted where you're signed in. The totals are a guide, not proof: someone determined could inflate them, because stopping that would mean recording who visits. Videos you put in `content.js` by hand aren't counted; ones added at the writing desk are.
 
 Copies carry a link back to the original, built from `siteUrl` in `assets/content.js`. When you're signed in, the blog pages show **+ New post** and **Edit this post**.
 

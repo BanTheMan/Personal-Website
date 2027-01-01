@@ -359,8 +359,8 @@
     let html = "";
     try { const r = await fetch(`p/${encodeURIComponent(p.slug)}/`, { cache: "no-store" }); if (r.ok) html = await r.text(); } catch (e) {}
     const el = $("#pready"); if (editing !== p || !el) return;
-    const title = new DOMParser().parseFromString(html, "text/html").querySelector('meta[property="og:title"]');
-    if (title && title.content === p.title) { el.textContent = "Link preview ready. Shared links show this post's title and picture."; return; }
+    const made = new DOMParser().parseFromString(html, "text/html").querySelector('meta[name="nook:updated"]');
+    if (made && made.content === p.updated_at) { el.textContent = "Link preview ready. Shared links show this post's title and picture."; return; }
     el.innerHTML = `Link preview on its way, usually within half an hour. The link already works, but some sites remember the first preview they see, so wait for this to say ready before you repost.`
       + (N.repo ? ` In a hurry? <a href="${esc(N.repo)}/actions/workflows/previews.yml" target="_blank" rel="noopener">Open this page ↗</a> and press Run workflow.` : "");
     checkT = setTimeout(() => checkPreview(p), 60000);
@@ -406,9 +406,11 @@
 
   /* ---------- Visitor counts ---------- */
   const PAGES = { home: "Homepage", blog: "Blog list", room: "The room" };
+  let asked = 0;
   async function loadVisits(days) {
-    const box = $("#visits"); box.hidden = false;
+    const box = $("#visits"), turn = ++asked; box.hidden = false;
     const { data, error } = await db.rpc("visit_totals", { days });
+    if (turn !== asked) return;                                     // another period was picked meanwhile
     if (error) {
       console.error(error);
       box.innerHTML = `<h2>Visitors</h2><p>${error.code === "PGRST202" ? "To start counting, run the “VISITOR COUNTS” part of schema.sql in Supabase's SQL Editor, then refresh." : "Couldn't load the counts: " + esc(error.message)}</p>`;
