@@ -6,6 +6,7 @@
   const $ = s => document.querySelector(s);
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
+  Blog.count("home");
   Pixel.paintSprites();
   document.querySelectorAll(".wood").forEach(el => { el.style.backgroundImage = `url(${Pixel.wood("#a46a3a", 5)})`; el.style.backgroundSize = "256px 128px"; });
   $("#hello").textContent = N.hello.title;
@@ -22,7 +23,7 @@
         + (v.youtube ? `<button type="button" class="play">${PLAY}Play video</button>` : `<span class="play">Not filmed yet</span>`);
       const play = $("#screen button");
       // The YouTube player only loads once someone presses play.
-      if (play) play.addEventListener("click", () => { $("#screen").innerHTML = Blog.player(v.youtube, v.title, true); $("#screen iframe").focus(); });
+      if (play) play.addEventListener("click", () => { Blog.count("video:" + v.youtube); $("#screen").innerHTML = Blog.player(v.youtube, v.title, true); $("#screen iframe").focus(); });
 
       const nb = N.notebooks.findIndex(n => n.title === v.notebook), fo = N.folders.findIndex(f => f.title === v.folder);
       const others = videos.filter(o => o !== v && name(o) === name(v));

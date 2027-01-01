@@ -45,6 +45,12 @@ Open `write.html`. Until the blog is connected it runs in practice mode: everyth
 
 **Videos.** Upload to YouTube as usual, then click **+ New video**, paste the link, pick a TV channel (or type a new one) and publish. The newest video is on screen when the homepage opens, and each channel button shows that channel's newest video with the others listed under it. Choose the blog post that goes with it and the two link to each other. "Copy text for the YouTube description" gives you a blurb with links back to your site. YouTube fills in the title when it can; otherwise type it.
 
+**Math and code.** Write LaTeX between dollar signs: `$x^2$` in a sentence, `$$ … $$` on its own lines for a full equation. Prices like "$5 to $10" stay as text; if something turns into math by mistake, type `\$`. Code blocks get colours when the opening line names the language, such as ` ```python ` (also c, cpp, java, r, sql, bash, and `cuda`). On other sites, "Copy for DEV" converts the math to DEV's format. Medium and Substack get the LaTeX as you typed it, so use their own equation tools there.
+
+**Link previews.** The address to share is `…/p/post-name/`. It opens the same post, but carries its title, summary and a picture for LinkedIn, chat apps and search engines. GitHub makes it for you within about half an hour of publishing, and the writing desk says when it's ready. To hurry it: **Actions → Link previews → Run workflow**. The link works before then too; it just previews as the blog in general. The `p/` folder and `sitemap.xml` are made by `scripts/previews.mjs`, so don't edit them by hand. GitHub switches scheduled jobs off after 60 days without any activity in the repository; if previews stop, turn the job back on from the same Actions page.
+
+**Visitors.** The writing desk shows how many visits the site, each page and each post got, and how often videos were played on the TV. Each browser counts once a day per page. Nothing about the visitor is stored, and you aren't counted where you're signed in.
+
 Copies carry a link back to the original, built from `siteUrl` in `assets/content.js`. When you're signed in, the blog pages show **+ New post** and **Edit this post**.
 
 ## Going live
@@ -84,12 +90,17 @@ Supabase pauses free projects after about a week with very little activity, and 
 
 Turn each kind on or off per device in that panel. Your own comments and reactions don't notify you while you're signed in. After 5 comments in a minute, a second reaction on a post within 10 minutes, or 10 reactions across the blog in that time, the rest are saved without a notification.
 
+### 4. Visitor counts
+
+On a new database, `schema.sql` already includes them. If you ran it before it had a "VISITOR COUNTS" part, run that part now, down to the end of the file.
+
 ### What visitors can and can't do
 
 Enforced by the database, and tested:
 
 - They can read published posts and videos, comment on posts, and leave each reaction once per browser.
 - They can't see drafts, edit or delete anything, add videos, upload pictures, or make themselves admin.
+- They can add one to a page's visitor count, but can't see the counts.
 - Hidden comments disappear for everyone except you.
 - A post can take at most 20 new comments a minute, to slow down floods.
 
